@@ -279,7 +279,12 @@
         </div>
       </div>
 
-      <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク"></div>
+      <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク">
+        <div>SPONSORED</div>
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
+      </div>
 
       <button id="startBtn" type="button" class="primary-btn">
         五番勝負 (CPU) を始める
@@ -392,7 +397,6 @@
       "use strict";
 
       const ONLINE_RANKING_ENDPOINT = "https://script.google.com/macros/s/AKfycbzURpX0dyDY9xM3Z7p485ODIgRi1tH7C-81ONWxOIBmzm9fCiYetm4NVrxxZ8ocQAER/exec";
-      const ADMAX_SCRIPT_SRC = "https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3";
       const LOCAL_BOARD_KEY = "iaido_phantom_afterimage_board_v1";
       const CHALLENGER_NAME_KEY = "iaido_challenger_name_v1";
       const PHANTOM_BOUT_COUNT = 3;
@@ -696,29 +700,11 @@
         }
       }
 
-      // タイトル画面のみ広告を表示し、プレイ中・リザルト画面では破棄する
-      let titleAdLoaded = false;
+      // 動的再挿入はやめ、タイトル画面でのみ表示・他画面では非表示に切り替える
       function syncAdSlots(sectionId) {
         const titleSlot = $("titleAdSlot");
         if (!titleSlot) return;
-        if (sectionId === "titleSection") {
-          titleSlot.classList.remove("hidden");
-          if (!titleAdLoaded || titleSlot.childElementCount === 0) {
-            titleSlot.innerHTML = "";
-            const label = document.createElement("div");
-            label.textContent = "SPONSORED";
-            const script = document.createElement("script");
-            script.src = ADMAX_SCRIPT_SRC;
-            script.async = true;
-            titleSlot.appendChild(label);
-            titleSlot.appendChild(script);
-            titleAdLoaded = true;
-          }
-        } else {
-          titleSlot.innerHTML = "";
-          titleSlot.classList.add("hidden");
-          titleAdLoaded = false;
-        }
+        titleSlot.classList.toggle("hidden", sectionId !== "titleSection");
       }
 
       const game = {
