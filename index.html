@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>合図で斬れ！居合バトル</title>
+  <meta name="description" content="長押しで構え、「斬！」の合図で離す一閃バトル。五番勝負と三本勝負（残像剣士）で最速の抜刀を競おう。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="合図で斬れ！居合バトル" />
+  <meta property="og:description" content="長押しで構え、「斬！」の合図で離す一閃バトル。五番勝負と三本勝負（残像剣士）で最速の抜刀を競おう。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Yuji+Syuku&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #070c11;
+      --ink-washi: #f5f2e9;
+      --ink-muted: #9eb0aa;
+      --bamboo-jade: #48a878;
+      --vermilion-shu: #c43238;
+      --gold-moon: #e3bc68;
+      --phantom-cyan: #72e8ff;
+      --border-gold: rgba(227, 188, 104, 0.45);
+      --border-subtle: rgba(245, 242, 233, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(72, 168, 120, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 82% 16%, rgba(114, 232, 255, 0.12) 0%, transparent 44%),
+        linear-gradient(180deg, #0d161f 0%, var(--bg-night) 100%);
+      color: var(--ink-washi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .tone-loss { color: #9ba3b4; }
+    .tone-draw { color: #9ec5ff; }
+    .tone-gold { color: #f0cf84; }
+    .font-sho { font-family: "Yuji Syuku", "Shippori Mincho", "Yu Mincho", serif; }
+    .tabular-sec { font-family: "Shippori Mincho", "Yu Mincho", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    #dojoShell {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(180deg, #131e28 0%, #0a1016 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 20px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+
+    .top-header {
+      padding: 11px 14px;
+      background: linear-gradient(90deg, #090f15 0%, #162824 50%, #090f15 100%);
+      border-bottom: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+
+    .seal-badge {
+      width: 28px; height: 28px; border-radius: 6px;
+      border: 1.5px solid #e05a60; background: rgba(196, 50, 56, 0.24);
+      color: #ff9ca1; font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transform: rotate(-4deg);
+    }
+
+    .header-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: var(--ink-washi); overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .header-title { font-size: 18px; } }
+
+    .header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .mini-btn {
+      padding: 7px 11px; border-radius: 10px;
+      background: rgba(245, 242, 233, 0.08); color: var(--ink-washi);
+      border: 1px solid var(--border-subtle); font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .mini-btn:hover { background: rgba(245, 242, 233, 0.16); border-color: var(--border-gold); }
+
+    .view-section { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 640px) { .view-section { padding: 20px; gap: 14px; } }
+
+    .title-header { text-align: center; padding: 2px 0; }
+    .kicker-chip {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      border: 1px solid rgba(72, 168, 120, 0.55); background: rgba(72, 168, 120, 0.14);
+      color: #8ee0b5; font-size: 11px; letter-spacing: 0.12em; margin-bottom: 6px;
+    }
+    .title-heading { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: 0.05em; color: var(--ink-washi); overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .title-heading { font-size: 34px; } }
+
+    .mode-grid-two { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .mode-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .mode-select-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 15px;
+      background: rgba(9, 15, 21, 0.92); border: 1.5px solid var(--border-subtle);
+      color: var(--ink-washi); font-family: inherit; cursor: pointer;
+      display: flex; flex-direction: column; gap: 7px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .mode-select-btn:hover { border-color: rgba(227, 188, 104, 0.72); background: rgba(22, 42, 38, 0.35); }
+    .mode-select-btn.is-selected { border-color: #6fd4a0; background: linear-gradient(155deg, rgba(72, 168, 120, 0.22) 0%, rgba(16, 25, 34, 0.96) 100%); }
+
+    .mode-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .mode-title { font-size: 14px; font-weight: 800; color: var(--ink-washi); overflow-wrap: anywhere; }
+    .mode-pill { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(227, 188, 104, 0.18); border: 1px solid rgba(227, 188, 104, 0.45); color: #f0cf84; white-space: nowrap; flex-shrink: 0; }
+    .mode-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; color: #9de8c1; }
+
+    .panel-card { background: rgba(8, 14, 20, 0.84); border: 1px solid var(--border-subtle); border-radius: 15px; padding: 12px; }
+    .card-heading { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #f0cf84; margin-bottom: 8px; }
+    .phantom-preview-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: rgba(14, 28, 36, 0.92); border: 1px solid rgba(114, 232, 255, 0.38); border-radius: 11px; padding: 9px 11px; font-size: 12px; }
+
+    .primary-btn {
+      width: 100%; padding: 14px 16px; border-radius: 14px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      border: 1.5px solid #fca5a5; color: #fff9f5; font-family: inherit;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.05em; cursor: pointer;
+      box-shadow: 0 5px 0 #5c1014, 0 12px 24px rgba(185, 28, 28, 0.48); overflow-wrap: anywhere;
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+    }
+    @media (min-width: 640px) { .primary-btn { font-size: 16px; } }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: translateY(2px); }
+
+    .hud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .hud-box { background: rgba(8, 14, 20, 0.9); border: 1px solid var(--border-subtle); border-radius: 11px; padding: 7px 6px; text-align: center; }
+    .hud-label { font-size: 10px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-value { margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--ink-washi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 640px) { .hud-label { font-size: 11px; } .hud-value { font-size: 15px; } }
+
+    #arenaWrap { position: relative; width: 100%; height: 270px; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-gold); background: #0b161c; }
+    @media (min-width: 640px) { #arenaWrap { height: 350px; } }
+    #iaidoCanvas { width: 100%; height: 100%; display: block; }
+
+    .arena-badge-l, .arena-badge-r { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; pointer-events: none; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .arena-badge-l { left: 10px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(111, 212, 160, 0.55); color: #a6efd0; }
+    .arena-badge-r { right: 10px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(114, 232, 255, 0.45); color: #b8f3ff; }
+
+    #calloutLayer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding: 12px; text-align: center; }
+    .zan-shout { font-size: 64px; line-height: 1.02; letter-spacing: 0.08em; color: #fffdf5; text-shadow: 0 0 28px rgba(255, 245, 195, 0.95), 0 0 54px rgba(196, 50, 56, 0.9), 0 5px 0 #7b161b; }
+    @media (min-width: 640px) { .zan-shout { font-size: 92px; } }
+
+    .result-fuda { background: rgba(11, 18, 24, 0.95); border: 1.5px solid #f0cf84; border-radius: 14px; padding: 12px 18px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); max-width: 95%; }
+    .result-fuda.is-foul { border-color: #f06d73; }
+    .result-fuda.is-loss { border-color: #9ba3b4; }
+    .fuda-title { font-size: 19px; font-weight: 800; color: #f5f2e9; overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .fuda-title { font-size: 24px; } }
+    .fuda-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: #f0cf84; overflow-wrap: anywhere; }
+
+    .action-deck { background: linear-gradient(180deg, rgba(19, 30, 40, 0.96) 0%, rgba(10, 16, 22, 0.99) 100%); border: 1.5px solid var(--border-gold); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .deck-controls-row { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .deck-controls-row { flex-direction: row; align-items: stretch; } }
+
+    .hold-pad-btn { flex: 1; width: 100%; min-height: 68px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, #c9343b 0%, #8f1d23 100%); border: 1.5px solid #f48e93; color: #fff9f5; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 5px 0 #5c1014, 0 12px 20px rgba(143, 29, 34, 0.4); overflow-wrap: anywhere; transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease; }
+    @media (min-width: 640px) { .hold-pad-btn { min-height: 78px; font-size: 17px; } }
+    .hold-pad-btn.is-holding { transform: translateY(3px); background: linear-gradient(180deg, #4db380 0%, #2b7a53 100%); border-color: #b4f5d4; box-shadow: 0 3px 0 #184730, 0 8px 18px rgba(72, 168, 120, 0.45); color: #07140d; }
+    .hold-pad-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 #23303d; background: #23303d; border-color: #465768; color: #a9b5bf; }
+
+    .next-step-btn { width: 100%; min-height: 52px; padding: 10px 18px; border-radius: 14px; background: linear-gradient(180deg, #e7c270 0%, #b88830 100%); border: 1.5px solid #fff0c2; color: #14110c; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #6e4e15; white-space: nowrap; }
+    @media (min-width: 640px) { .next-step-btn { width: auto; min-height: 78px; min-width: 150px; } }
+    .deck-status { font-size: 11px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
+
+    .summary-top { text-align: center; }
+    .summary-heading { margin: 6px 0 4px; font-size: 22px; line-height: 1.25; color: var(--ink-washi); overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .summary-heading { font-size: 28px; } }
+    .summary-lead { margin: 0; font-size: 12px; color: var(--ink-muted); overflow-wrap: anywhere; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stat-box { background: rgba(8, 14, 20, 0.88); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat-num { margin-top: 3px; font-size: 15px; font-weight: 800; color: #f0cf84; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (min-width: 640px) { .stat-num { font-size: 20px; } }
+
+    .record-list { display: flex; flex-direction: column; gap: 7px; }
+    .record-item { background: rgba(16, 25, 34, 0.95); border: 1px solid rgba(245, 242, 233, 0.12); border-radius: 11px; padding: 9px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; font-size: 12px; }
+    .record-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .rank-medal { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .rank-1 { background: rgba(227, 188, 104, 0.25); border: 1px solid #f0cf84; color: #fff0c2; }
+    .rank-2 { background: rgba(196, 210, 224, 0.2); border: 1px solid #c4d2e0; color: #e4eef7; }
+    .rank-3 { background: rgba(196, 134, 92, 0.22); border: 1px solid #d4966a; color: #f5d2b8; }
+    .rank-other { background: rgba(245, 242, 233, 0.08); border: 1px solid rgba(245, 242, 233, 0.16); color: var(--ink-muted); }
+    .record-name { font-weight: 700; color: var(--ink-washi); overflow-wrap: anywhere; }
+    .record-sub { font-size: 11px; color: var(--ink-muted); overflow-wrap: anywhere; }
+    .record-right { display: flex; align-items: center; gap: 8px; font-weight: 800; white-space: nowrap; }
+    .tone-win { color: #8ee0b5; }
+
+    .board-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .clear-board-btn { padding: 5px 10px; border-radius: 8px; background: rgba(245, 242, 233, 0.06); border: 1px solid rgba(245, 242, 233, 0.16); color: var(--ink-muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .summary-actions { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .summary-actions { flex-direction: row; } }
+    .secondary-btn { padding: 13px 16px; border-radius: 14px; background: rgba(245, 242, 233, 0.08); border: 1px solid var(--border-subtle); color: var(--ink-washi); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+    .ad-slot-card { background: rgba(8, 14, 20, 0.72); border: 1px dashed rgba(227, 188, 104, 0.35); border-radius: 14px; padding: 10px 12px; text-align: center; color: var(--ink-muted); font-size: 11px; line-height: 1.45; overflow: hidden; }
+    .quick-rule-box { background: rgba(8, 14, 20, 0.84); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: var(--ink-washi); }
+    .quick-rule-title { display: block; font-size: 11px; font-weight: 800; color: #f0cf84; margin-bottom: 4px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 8, 12, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-card { width: 100%; max-width: 380px; background: linear-gradient(180deg, #15212c 0%, #0b1118 100%); border: 1.5px solid var(--border-gold); border-radius: 18px; padding: 18px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; gap: 12px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink-washi); text-align: center; }
+    .modal-desc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-muted); text-align: center; }
+    .name-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-gold); background: rgba(7, 12, 17, 0.92); color: var(--ink-washi); font-family: inherit; font-size: 14px; font-weight: 700; }
+    .name-input:focus { outline: 2px solid #8ee0b5; outline-offset: 1px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div id="dojoShell">
+    <header class="top-header">
+      <div class="brand-left">
+        <span class="seal-badge font-sho" aria-hidden="true">斬</span>
+        <h1 class="header-title font-sho">合図で斬れ！居合バトル</h1>
+      </div>
+      <div class="header-btns">
+        <button id="audioToggleBtn" type="button" class="mini-btn" aria-label="効果音の切替">🔊 音：入</button>
+        <button id="homeBtn" type="button" class="mini-btn hidden">道場へ</button>
+      </div>
+    </header>
+
+    <section id="titleSection" class="view-section">
+      <div class="title-header">
+        <div class="kicker-chip">月下居合</div>
+        <h2 class="title-heading font-sho">合図で斬れ！居合バトル</h2>
+      </div>
+
+      <div class="mode-grid-two" role="group" aria-label="試合形式の選択">
+        <button id="modeGauntletBtn" type="button" class="mode-select-btn is-selected">
+          <div class="mode-top">
+            <span class="mode-title">五番勝負 (CPU)</span>
+            <span class="mode-pill">一敗即終</span>
+          </div>
+          <div class="mode-meta-row">
+            <span>全5戦 · 合図で抜刀</span>
+            <span>敗北で終了</span>
+          </div>
+        </button>
+
+        <button id="modeRankingBtn" type="button" class="mode-select-btn">
+          <div class="mode-top">
+            <span class="mode-title">三本勝負 (残像剣士)</span>
+            <span class="mode-pill">全三本記録</span>
+          </div>
+          <div class="mode-meta-row">
+            <span id="titlePhantomBestBadge" class="tabular-sec">1位：1.500秒</span>
+            <span id="rankingSyncStatus">番付連携</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="quick-rule-box">
+        <span class="quick-rule-title">遊び方・勝敗ルール</span>
+        <div>長押しで構え、「斬！」の合図で離して抜刀（前の離しはお手付き）。五番勝負は1敗で終了、三本勝負は3本すべて記録し、1本ごとの勝敗（同タイムは分）・勝ち越し数と合計タイムで番付を競います。</div>
+      </div>
+
+      <div id="phantomInfoCard" class="panel-card hidden">
+        <span class="card-heading">残像剣士（1位記録・全三本勝負）</span>
+        <div class="phantom-preview-box">
+          <span id="phantomHolderText" style="font-weight:800;color:#b8f3ff;">残像剣士 · 月影の記録主</span>
+          <span id="phantomSplitsText" class="tabular-sec" style="color:#8ee0b5;font-weight:700;">
+            1:0.500s / 2:0.500s / 3:0.500s
+          </span>
+        </div>
+      </div>
+
+      <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク">
+        <div>SPONSORED</div>
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+        <!-- admax -->
+      </div>
+
+      <button id="startBtn" type="button" class="primary-btn">
+        五番勝負 (CPU) を始める
+      </button>
+    </section>
+
+    <section id="matchSection" class="view-section hidden">
+      <div class="hud-grid">
+        <div class="hud-box">
+          <div id="hudLeftLabel" class="hud-label">五番勝負</div>
+          <div id="hudLeftValue" class="hud-value tabular-sec" style="color:#f0cf84;">1/5戦</div>
+        </div>
+        <div class="hud-box">
+          <div id="hudMidLabel" class="hud-label">相手</div>
+          <div id="hudMidValue" class="hud-value">竹林の門下生</div>
+        </div>
+        <div class="hud-box">
+          <div id="hudRightLabel" class="hud-label">戦績・最速</div>
+          <div id="hudRightValue" class="hud-value tabular-sec" style="color:#8ee0b5;">0勝 · --秒</div>
+        </div>
+      </div>
+
+      <div id="arenaWrap">
+        <canvas id="iaidoCanvas"></canvas>
+        <div id="badgeLeft" class="arena-badge-l">納刀・構え</div>
+        <div id="badgeRight" class="arena-badge-r">素直な呼吸</div>
+
+        <div id="calloutLayer">
+          <div id="zanBanner" class="zan-shout font-sho hidden">斬！</div>
+          <div id="verdictBanner" class="result-fuda hidden">
+            <div id="verdictHeading" class="fuda-title font-sho">一閃勝利！</div>
+            <div id="verdictDetail" class="fuda-sub tabular-sec">反応 0.185秒</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-deck">
+        <div class="deck-controls-row">
+          <button id="stanceHoldBtn" type="button" class="hold-pad-btn">
+            長押しで構える →「斬！」で離す
+          </button>
+          <button id="nextBoutBtn" type="button" class="next-step-btn hidden">
+            次の一本へ
+          </button>
+        </div>
+        <span id="deckStatusText" class="deck-status">長押しで構え →「斬！」で離す（前離しはお手付き）</span>
+      </div>
+    </section>
+
+    <section id="summarySection" class="view-section hidden">
+      <div class="summary-top">
+        <div id="summaryKicker" class="kicker-chip">立合い終了</div>
+        <h2 id="summaryHeading" class="summary-heading font-sho">見事な五人抜き！</h2>
+        <p id="summaryLead" class="summary-lead"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statOneLabel" class="hud-label">勝数</div>
+          <div id="statOneValue" class="stat-num tabular-sec" style="color:#8ee0b5;">5/5</div>
+        </div>
+        <div class="stat-box">
+          <div id="statTwoLabel" class="hud-label">最速</div>
+          <div id="statTwoValue" class="stat-num tabular-sec" style="color:#f0cf84;">--秒</div>
+        </div>
+        <div class="stat-box">
+          <div id="statThreeLabel" class="hud-label">平均</div>
+          <div id="statThreeValue" class="stat-num tabular-sec" style="color:#9ec5ff;">--秒</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <span id="recordHeading" class="card-heading">記録</span>
+        <div id="recordList" class="record-list"></div>
+      </div>
+
+      <div id="rankingBoardCard" class="panel-card hidden">
+        <div class="board-header">
+          <span class="card-heading" style="margin:0;">番付</span>
+          <button id="clearBoardBtn" type="button" class="clear-board-btn">番付初期化</button>
+        </div>
+        <div id="rankingBoardList" class="record-list"></div>
+      </div>
+
+      <div id="summaryAdSlot" class="ad-slot-card hidden" aria-label="スポンサーリンク"></div>
+
+      <div class="summary-actions">
+        <button id="retryBtn" type="button" class="primary-btn" style="flex:1;">
+          もう一度
+        </button>
+        <button id="backTitleBtn" type="button" class="secondary-btn">
+          道場へ
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="nameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="modal-card">
+      <h3 id="nameModalTitle" class="modal-title font-sho">番付用の名前を入力</h3>
+      <p class="modal-desc">三本勝負 (残像剣士) の記録に使う剣士名を入力してください。</p>
+      <input id="challengerNameInput" type="text" class="name-input" maxlength="12" placeholder="例：月影の剣士" autocomplete="nickname" />
+      <div class="modal-actions">
+        <button id="cancelNameModalBtn" type="button" class="secondary-btn">戻る</button>
+        <button id="confirmNameModalBtn" type="button" class="primary-btn" style="width:auto;padding:12px 18px;">試合を始める</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ONLINE_RANKING_ENDPOINT = "https://script.google.com/macros/s/AKfycbzURpX0dyDY9xM3Z7p485ODIgRi1tH7C-81ONWxOIBmzm9fCiYetm4NVrxxZ8ocQAER/exec";
+      const LOCAL_BOARD_KEY = "iaido_phantom_afterimage_board_v1";
+      const CHALLENGER_NAME_KEY = "iaido_challenger_name_v1";
+      const PHANTOM_BOUT_COUNT = 3;
+
+      const DEFAULT_CHAMPION_RECORD = {
+        id: "default-phantom-1st",
+        holder: "月影の記録主",
+        dateLabel: "道場既定",
+        boutSecs: [0.500, 0.500, 0.500],
+        totalSec: 1.500,
+        source: "local"
+      };
+
+      const GAUNTLET_FOES = [
+        { boutNum: 1, tag: "若竹", name: "竹林の門下生", maai: "素直な呼吸", haoriAccent: "#2f6e53", slashCore: "#e9fff4", slashGlow: "#52d193", headwear: "hachimaki", waitMinSec: 1.15, waitMaxSec: 2.05, cpuMinSec: 0.335, cpuMaxSec: 0.425 },
+        { boutNum: 2, tag: "夕凪", name: "夕凪の居合人", maai: "長めの溜め", haoriAccent: "#9c622d", slashCore: "#fff6de", slashGlow: "#f0a848", headwear: "jingasa", waitMinSec: 1.65, waitMaxSec: 3.15, cpuMinSec: 0.280, cpuMaxSec: 0.355 },
+        { boutNum: 3, tag: "紫電", name: "紫電の剣客", maai: "電光早抜き", haoriAccent: "#5f438a", slashCore: "#f7ecff", slashGlow: "#b47aff", headwear: "ponytail", waitMinSec: 0.82, waitMaxSec: 1.75, cpuMinSec: 0.232, cpuMaxSec: 0.298 },
+        { boutNum: 4, tag: "紅蓮", name: "紅蓮の達人", maai: "緩急自在", haoriAccent: "#9e3138", slashCore: "#ffecec", slashGlow: "#ff5762", headwear: "hachimaki", waitMinSec: 0.72, waitMaxSec: 3.70, cpuMinSec: 0.192, cpuMaxSec: 0.252 },
+        { boutNum: 5, tag: "月影", name: "月影の剣豪", maai: "神速一閃", haoriAccent: "#2c5378", slashCore: "#f2fbff", slashGlow: "#6ec8ff", headwear: "jingasa", waitMinSec: 0.95, waitMaxSec: 3.55, cpuMinSec: 0.158, cpuMaxSec: 0.212 }
+      ];
+
+      function formatSec(sec) {
+        if (typeof sec !== "number" || !Number.isFinite(sec)) return "--秒";
+        return `${Math.max(0, sec).toFixed(3)}秒`;
+      }
+
+      function formatSignedMargin(margin) {
+        if (typeof margin !== "number" || !Number.isFinite(margin)) return "±0";
+        if (margin > 0) return `+${margin}`;
+        if (margin < 0) return `${margin}`;
+        return "±0";
+      }
+
+      function compareBoutTimes(playerSec, rivalSec) {
+        const pMs = Math.round(Math.max(0, Number(playerSec)) * 1000);
+        const rMs = Math.round(Math.max(0, Number(rivalSec)) * 1000);
+        if (pMs === rMs) return "draw";
+        return pMs < rMs ? "win" : "loss";
+      }
+
+      const SoundEngine = {
+        muted: false,
+        ctx: null,
+        ensureCtx() {
+          try {
+            if (this.muted) return null;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!this.ctx) this.ctx = new AudioCtx();
+            if (this.ctx && this.ctx.state === "suspended" && typeof this.ctx.resume === "function") {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          } catch (_) { return null; }
+        },
+        playStanceCue() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.type = "triangle"; osc.frequency.setValueAtTime(110, now); osc.frequency.linearRampToValueAtTime(140, now + 0.35);
+            gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.06, now + 0.05); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.4);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.42);
+          } catch (_) {}
+        },
+        playZanCue() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            const hyo = ctx.createOscillator(); const hGain = ctx.createGain();
+            hyo.type = "square"; hyo.frequency.setValueAtTime(1600, now); hyo.frequency.exponentialRampToValueAtTime(900, now + 0.035);
+            hGain.gain.setValueAtTime(0.001, now); hGain.gain.linearRampToValueAtTime(0.14, now + 0.002); hGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
+            hyo.connect(hGain); hGain.connect(ctx.destination); hyo.start(now); hyo.stop(now + 0.065);
+          } catch (_) {}
+        },
+        playIaidoSlash() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            const len = Math.floor(ctx.sampleRate * 0.1);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+            const noise = ctx.createBufferSource(); noise.buffer = buf;
+            const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(2300, now); bp.frequency.exponentialRampToValueAtTime(800, now + 0.09);
+            const nGain = ctx.createGain(); nGain.gain.setValueAtTime(0.001, now); nGain.gain.linearRampToValueAtTime(0.32, now + 0.003); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            noise.connect(bp); bp.connect(nGain); nGain.connect(ctx.destination); noise.start(now);
+          } catch (_) {}
+        },
+        playFoul() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.type = "sawtooth"; osc.frequency.setValueAtTime(190, now); osc.frequency.linearRampToValueAtTime(135, now + 0.18);
+            gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.09, now + 0.01); gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.21);
+          } catch (_) {}
+        },
+        playWin() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            [587.33, 880, 1174.66].forEach((freq, i) => {
+              const osc = ctx.createOscillator(); const gain = ctx.createGain();
+              osc.type = "sine"; const t = now + i * 0.07;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.001, t); gain.gain.linearRampToValueAtTime(0.075, t + 0.012); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.32);
+              osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.34);
+            });
+          } catch (_) {}
+        },
+        playLoss() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            [311.13, 233.08].forEach((freq, i) => {
+              const osc = ctx.createOscillator(); const gain = ctx.createGain();
+              osc.type = "triangle"; const t = now + i * 0.11;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.001, t); gain.gain.linearRampToValueAtTime(0.08, t + 0.014); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+              osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.24);
+            });
+          } catch (_) {}
+        },
+        playVictory() {
+          try {
+            const ctx = this.ensureCtx(); if (!ctx) return;
+            const now = ctx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+              const osc = ctx.createOscillator(); const gain = ctx.createGain();
+              osc.type = "triangle"; const t = now + i * 0.075;
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.001, t); gain.gain.linearRampToValueAtTime(0.085, t + 0.014); gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.38);
+              osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.4);
+            });
+          } catch (_) {}
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function evaluateMatchAgainstRival(playerSplits, rivalSplits) {
+        const pList = Array.isArray(playerSplits) ? playerSplits.slice(0, 3) : [];
+        const rList = Array.isArray(rivalSplits) ? rivalSplits.slice(0, 3) : DEFAULT_CHAMPION_RECORD.boutSecs;
+        let wins = 0, losses = 0, draws = 0;
+        for (let i = 0; i < Math.min(pList.length, rList.length); i++) {
+          const outcome = compareBoutTimes(pList[i], rList[i]);
+          if (outcome === "win") wins += 1;
+          else if (outcome === "loss") losses += 1;
+          else draws += 1;
+        }
+        const margin = wins - losses;
+        const totalSec = pList.length === 3 ? Number((Number(pList[0]) + Number(pList[1]) + Number(pList[2])).toFixed(3)) : Number.POSITIVE_INFINITY;
+        return { wins, losses, draws, margin, totalSec };
+      }
+
+      function normalizeRecord(raw, fallbackSource = "local") {
+        if (!raw || typeof raw !== "object") return null;
+        const rawSplits = Array.isArray(raw.boutSecs) ? raw.boutSecs : [raw.bout1, raw.bout2, raw.bout3];
+        const boutSecs = rawSplits.slice(0, 3).map((v) => Number(v)).filter((n) => Number.isFinite(n) && n >= 0);
+        if (boutSecs.length < 3) return null;
+        const sumVal = Number(raw.totalSec);
+        const totalSec = Number.isFinite(sumVal) && sumVal > 0 ? sumVal : Number((boutSecs[0] + boutSecs[1] + boutSecs[2]).toFixed(3));
+        return {
+          id: String(raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+          holder: String(raw.holder || raw.name || "残像の剣士").slice(0, 14),
+          dateLabel: String(raw.dateLabel || "記録").slice(0, 10),
+          boutSecs: boutSecs.map((s) => Number(s.toFixed(3))),
+          totalSec: Number(totalSec.toFixed(3)),
+          source: raw.source === "online" ? "online" : fallbackSource
+        };
+      }
+
+      function loadLocalBoard() {
+        return [];
+      }
+
+      function getSavedChallengerName() {
+        try {
+          const saved = localStorage.getItem(CHALLENGER_NAME_KEY);
+          return saved && saved.trim() ? saved.trim().slice(0, 12) : "自分";
+        } catch (_) { return "自分"; }
+      }
+
+      function saveChallengerName(name) {
+        const trimmed = (typeof name === "string" ? name : "").trim();
+        const clean = trimmed ? trimmed.slice(0, 12) : "自分";
+        try { localStorage.setItem(CHALLENGER_NAME_KEY, clean); } catch (_) {}
+        return clean;
+      }
+
+      function saveLocalRecord(boutSecs, holderName) {
+        return [];
+      }
+
+      function clearLocalBoard() {
+        try { try { localStorage.removeItem(LOCAL_BOARD_KEY); } catch (_) {} } catch (_) {}
+      }
+
+      const rankingStore = {
+        board: [],
+        champion: { ...DEFAULT_CHAMPION_RECORD },
+        onlineConnected: false,
+        sortEntriesByScore(entries, referenceSplits) {
+          const ref = Array.isArray(referenceSplits) && referenceSplits.length === 3 ? referenceSplits : DEFAULT_CHAMPION_RECORD.boutSecs;
+          return entries.map((entry) => {
+            const evalRes = evaluateMatchAgainstRival(entry.boutSecs, ref);
+            return { ...entry, wins: evalRes.wins, losses: evalRes.losses, draws: evalRes.draws, margin: evalRes.margin };
+          }).sort((a, b) => {
+            if (b.margin !== a.margin) return b.margin - a.margin;
+            if (b.wins !== a.wins) return b.wins - a.wins;
+            if (a.draws !== b.draws) return a.draws - b.draws;
+            return a.totalSec - b.totalSec;
+          });
+        },
+        mergeAndSort(rows) {
+          const valid = (Array.isArray(rows) ? rows : []).map((r) => normalizeRecord(r, r && r.source === "online" ? "online" : "local")).filter(Boolean);
+          if (valid.length === 0) valid.push({ ...DEFAULT_CHAMPION_RECORD });
+          const preliminary = [...valid].sort((a, b) => a.totalSec - b.totalSec);
+          const baseChampion = preliminary[0] || DEFAULT_CHAMPION_RECORD;
+          const sorted = this.sortEntriesByScore(valid, baseChampion.boutSecs);
+          this.board = sorted.slice(0, 3);
+          this.champion = this.board[0] || baseChampion;
+          return this.board;
+        },
+        async refreshBoard() {
+          if (!ONLINE_RANKING_ENDPOINT) { this.onlineConnected = false; return this.mergeAndSort([]); }
+          try {
+            const res = await fetch(ONLINE_RANKING_ENDPOINT, { method: "GET", cache: "no-store" });
+            const text = await res.text();
+            const data = JSON.parse(text);
+            if (!res.ok || (data && data.ok === false)) throw new Error((data && data.error) || ("HTTP " + res.status));
+            const rawList = Array.isArray(data) ? data : Array.isArray(data && data.records) ? data.records : [];
+            const onlineRows = rawList.map((item) => normalizeRecord(item, "online")).filter(Boolean);
+            this.onlineConnected = true;
+            return this.mergeAndSort(onlineRows);
+          } catch (err) {
+            console.error("[Ranking GET failed]", err);
+            this.onlineConnected = false;
+            return this.mergeAndSort([]);
+          }
+        },
+        async submitAndRefresh(boutSecs, holderName) {
+          const cleanHolder = saveChallengerName(holderName || game.challengerName || getSavedChallengerName());
+          if (!ONLINE_RANKING_ENDPOINT) { this.onlineConnected = false; return this.mergeAndSort([]); }
+          const cleanSplits = boutSecs.map((s) => Number(Math.max(0, s).toFixed(3)));
+          const totalSec = Number((cleanSplits[0] + cleanSplits[1] + cleanSplits[2]).toFixed(3));
+          try {
+            await fetch(ONLINE_RANKING_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ holder: cleanHolder, bout1: cleanSplits[0], bout2: cleanSplits[1], bout3: cleanSplits[2], boutSecs: cleanSplits, totalSec })
+            });
+            return await this.refreshBoard();
+          } catch (err) {
+            console.error("[Ranking POST failed]", err);
+            this.onlineConnected = false;
+            return await this.refreshBoard();
+          }
+        }
+      };
+
+      function updateTitleChampionUI() {
+        const badge = $("titlePhantomBestBadge");
+        const syncEl = $("rankingSyncStatus");
+        const holderEl = $("phantomHolderText");
+        const splitsEl = $("phantomSplitsText");
+        const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
+        if (badge) badge.textContent = `1位：${formatSec(champ.totalSec)}`;
+        if (syncEl) syncEl.textContent = rankingStore.onlineConnected ? "オンライン1位" : "基準/ローカル1位";
+        if (holderEl) holderEl.textContent = `残像剣士 · ${champ.holder}`;
+        if (splitsEl && Array.isArray(champ.boutSecs) && champ.boutSecs.length === 3) {
+          splitsEl.textContent = `1:${champ.boutSecs[0].toFixed(3)}s / 2:${champ.boutSecs[1].toFixed(3)}s / 3:${champ.boutSecs[2].toFixed(3)}s`;
+        }
+      }
+
+      const game = {
+        mode: "gauntlet",
+        challengerName: getSavedChallengerName(),
+        boutIdx: 0,
+        phase: "ready",
+        holding: false,
+        stanceStartedMs: null,
+        zanShownMs: null,
+        waitTimer: null,
+        foulTimer: null,
+        gauntletLog: [],
+        phantomLog: [],
+        verdict: null,
+        slashProgress: 0,
+        slashActor: null,
+        flashAlpha: 0,
+        leaves: []
+      };
+
+      function initBambooLeaves() {
+        game.leaves = Array.from({ length: 12 }, (_, i) => ({
+          x: (i * 59) % 640, y: (i * 41) % 300,
+          vx: -18 - (i % 4) * 5, vy: 12 + (i % 3) * 5,
+          rot: (i * 0.9) % (Math.PI * 2), vrot: (i % 2 === 0 ? 1 : -1) * 1.2,
+          size: 4.5 + (i % 3) * 1.3
+        }));
+      }
+
+      const canvas = $("iaidoCanvas");
+      const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+      let viewW = 640, viewH = 320;
+
+      function clearTimers() {
+        if (game.waitTimer !== null) { clearTimeout(game.waitTimer); game.waitTimer = null; }
+        if (game.foulTimer !== null) { clearTimeout(game.foulTimer); game.foulTimer = null; }
+      }
+
+      function resizeCanvas() {
+        try {
+          const wrap = $("arenaWrap"); if (!wrap || !canvas || !ctx) return;
+          const rect = wrap.getBoundingClientRect();
+          viewW = Math.max(260, Math.floor(rect.width) || 640);
+          viewH = Math.max(200, Math.floor(rect.height) || 320);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (_) {}
+      }
+
+      function getFoe() { return GAUNTLET_FOES[game.boutIdx] || GAUNTLET_FOES[0]; }
+      function getPhantomBoutSec(boutIndex) {
+        const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
+        const list = Array.isArray(champ.boutSecs) ? champ.boutSecs : DEFAULT_CHAMPION_RECORD.boutSecs;
+        return typeof list[boutIndex] === "number" ? list[boutIndex] : 0.21;
+      }
+      function getBestReaction() {
+        let best = null;
+        const source = game.mode === "phantom" ? game.phantomLog : game.gauntletLog;
+        for (const item of source) {
+          if (typeof item.playerSec === "number" && Number.isFinite(item.playerSec)) {
+            if (best === null || item.playerSec < best) best = item.playerSec;
+          }
+        }
+        return best;
+      }
+
+      function setMode(modeName) {
+        game.mode = modeName === "phantom" ? "phantom" : "gauntlet";
+        const isPhantom = game.mode === "phantom";
+        if ($("modeGauntletBtn")) $("modeGauntletBtn").classList.toggle("is-selected", !isPhantom);
+        if ($("modeRankingBtn")) $("modeRankingBtn").classList.toggle("is-selected", isPhantom);
+        if ($("phantomInfoCard")) $("phantomInfoCard").classList.toggle("hidden", !isPhantom);
+        if ($("startBtn")) $("startBtn").textContent = isPhantom ? "三本勝負 (残像剣士) を始める" : "五番勝負 (CPU) を始める";
+      }
+
+      function openNameModal() {
+        const modal = $("nameModal"); const input = $("challengerNameInput");
+        if (input) input.value = game.challengerName || getSavedChallengerName();
+        if (modal) modal.classList.remove("hidden");
+        if (input) window.setTimeout(() => { input.focus(); input.select(); }, 20);
+      }
+
+      function closeNameModal() {
+        const modal = $("nameModal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      function handleStartButtonClick() {
+        SoundEngine.ensureCtx();
+        if (game.mode === "phantom") { openNameModal(); return; }
+        startSelectedMode("gauntlet");
+      }
+
+      function showView(sectionId) {
+        ["titleSection", "matchSection", "summarySection"].forEach((id) => {
+          const el = $(id); if (el) el.classList.toggle("hidden", id !== sectionId);
+        });
+        if ($("homeBtn")) $("homeBtn").classList.toggle("hidden", sectionId === "titleSection");
+        if (sectionId === "titleSection") updateTitleChampionUI();
+        if (sectionId === "matchSection") {
+          resizeCanvas(); renderArena(performance.now());
+          requestAnimationFrame(() => { resizeCanvas(); renderArena(performance.now()); });
+        }
+      }
+
+      function syncHUD() {
+        const isPhantom = game.mode === "phantom";
+        const foe = getFoe(); const best = getBestReaction();
+        const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
+        if ($("hudLeftLabel")) $("hudLeftLabel").textContent = isPhantom ? "三本勝負" : "五番勝負";
+        if ($("hudLeftValue")) {
+          const total = isPhantom ? PHANTOM_BOUT_COUNT : GAUNTLET_FOES.length;
+          $("hudLeftValue").textContent = `${game.boutIdx + 1}/${total}${isPhantom ? "本" : "戦"}`;
+        }
+        if ($("hudMidLabel")) $("hudMidLabel").textContent = isPhantom ? "残像剣士" : "対戦相手";
+        if ($("hudMidValue")) $("hudMidValue").textContent = isPhantom ? champ.holder : foe.name;
+        if ($("hudRightLabel")) $("hudRightLabel").textContent = isPhantom ? "勝敗分·最速" : "戦果·最速";
+        if ($("hudRightValue")) {
+          if (isPhantom) {
+            const pWins = game.phantomLog.filter((r) => r.outcome === "win").length;
+            const oWins = game.phantomLog.filter((r) => r.outcome === "loss").length;
+            const draws = game.phantomLog.filter((r) => r.outcome === "draw").length;
+            $("hudRightValue").textContent = `${pWins}勝${oWins}敗${draws}分 · ${formatSec(best)}`;
+          } else {
+            const wins = game.gauntletLog.filter((r) => r.won).length;
+            $("hudRightValue").textContent = `${wins}勝 · ${formatSec(best)}`;
+          }
+        }
+        if ($("zanBanner")) $("zanBanner").classList.toggle("hidden", game.phase !== "zan_cue");
+        const verdictEl = $("verdictBanner");
+        if (verdictEl) {
+          if (game.phase === "settled" && game.verdict) {
+            verdictEl.classList.remove("hidden");
+            verdictEl.classList.toggle("is-foul", Boolean(game.verdict.isFoul));
+            verdictEl.classList.toggle("is-loss", !game.verdict.won && !game.verdict.isFoul);
+            if ($("verdictHeading")) $("verdictHeading").textContent = game.verdict.title;
+            if ($("verdictDetail")) $("verdictDetail").textContent = game.verdict.sub;
+          } else verdictEl.classList.add("hidden");
+        }
+        const holdBtn = $("stanceHoldBtn"), nextBtn = $("nextBoutBtn"), statusEl = $("deckStatusText"), leftBadge = $("badgeLeft"), rightBadge = $("badgeRight");
+        if (!holdBtn || !nextBtn || !statusEl || !leftBadge || !rightBadge) return;
+        holdBtn.classList.toggle("is-holding", game.holding && (game.phase === "holding_stance" || game.phase === "zan_cue"));
+        if (game.phase === "ready") {
+          holdBtn.disabled = false; holdBtn.textContent = "長押しで構える →「斬！」で離す"; nextBtn.classList.add("hidden");
+          statusEl.textContent = isPhantom ? `第${game.boutIdx + 1}本：残像 ${formatSec(getPhantomBoutSec(game.boutIdx))} と比較` : `${foe.name}（${foe.maai}）`;
+          leftBadge.textContent = "納刀・構え"; rightBadge.textContent = isPhantom ? `残像 ${formatSec(getPhantomBoutSec(game.boutIdx))}` : foe.maai;
+        } else if (game.phase === "holding_stance") {
+          holdBtn.disabled = false; holdBtn.textContent = "構え中…「斬！」で離す"; nextBtn.classList.add("hidden");
+          statusEl.textContent = "「斬！」前の離しはお手付き"; leftBadge.textContent = "構え中"; rightBadge.textContent = isPhantom ? `第${game.boutIdx + 1}本` : foe.maai;
+        } else if (game.phase === "zan_cue") {
+          holdBtn.disabled = false; holdBtn.textContent = "今だ！離せ！"; nextBtn.classList.add("hidden");
+          statusEl.textContent = "今すぐ離す！"; leftBadge.textContent = "抜刀"; rightBadge.textContent = "一閃";
+        } else if (game.phase === "settled") {
+          holdBtn.disabled = true; holdBtn.textContent = "一本記録"; nextBtn.classList.remove("hidden");
+          const isFoul = Boolean(game.verdict && game.verdict.isFoul);
+          const isLastBout = game.boutIdx >= (isPhantom ? PHANTOM_BOUT_COUNT : GAUNTLET_FOES.length) - 1;
+          const willEndNow = !isFoul && ((!isPhantom && game.verdict && !game.verdict.won) || isLastBout);
+          nextBtn.textContent = willEndNow ? "結果へ" : "次の一本へ";
+          statusEl.textContent = game.verdict ? game.verdict.hint : "";
+          leftBadge.textContent = game.verdict && game.verdict.won ? "残心" : "終了";
+          rightBadge.textContent = isPhantom ? `${game.boutIdx + 1}/3本済` : foe.name;
+        }
+      }
+
+      function initBout(index) {
+        clearTimers();
+        game.boutIdx = index; game.phase = "ready"; game.holding = false;
+        game.stanceStartedMs = null; game.zanShownMs = null; game.verdict = null;
+        game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
+        syncHUD(); renderArena(performance.now());
+      }
+
+      async function startSelectedMode(modeName) {
+        try {
+          if (modeName) setMode(modeName);
+          clearTimers();
+          game.gauntletLog = []; game.phantomLog = []; game.verdict = null;
+          game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
+          if (game.mode === "phantom") { await rankingStore.refreshBoard(); updateTitleChampionUI(); }
+          showView("matchSection"); resizeCanvas(); initBout(0);
+        } catch (_) { showView("matchSection"); initBout(0); }
+      }
+
+      function triggerZanNow() {
+        if (game.phase !== "holding_stance") return;
+        const shownPerf = performance.now();
+        game.zanShownMs = shownPerf; game.phase = "zan_cue";
+        SoundEngine.playZanCue(); syncHUD(); renderArena(shownPerf);
+      }
+
+      function beginHold() {
+        if (game.phase !== "ready") return;
+        const isPhantom = game.mode === "phantom"; const foe = getFoe();
+        game.holding = true; game.phase = "holding_stance";
+        game.stanceStartedMs = performance.now(); game.zanShownMs = null; game.verdict = null;
+        SoundEngine.playStanceCue(); syncHUD(); renderArena(game.stanceStartedMs);
+        const minSec = isPhantom ? 1.05 : foe.waitMinSec;
+        const maxSec = isPhantom ? 3.45 : foe.waitMaxSec;
+        const delayMs = (minSec + Math.random() * Math.max(0, maxSec - minSec)) * 1000;
+        game.waitTimer = window.setTimeout(() => { game.waitTimer = null; triggerZanNow(); }, delayMs);
+      }
+
+      function handleOtedukiFoul() {
+        clearTimers(); game.holding = false; game.zanShownMs = null;
+        game.phase = "settled"; game.slashProgress = 0.01; game.slashActor = "opponent"; game.flashAlpha = 0.35;
+        SoundEngine.playFoul();
+        game.verdict = { won: false, isFoul: true, title: "お手付き！", sub: "「斬！」前に離しました", hint: "この一本をやり直し" };
+        syncHUD(); renderArena(performance.now());
+        game.foulTimer = window.setTimeout(() => {
+          game.foulTimer = null;
+          if (game.phase === "settled" && game.verdict && game.verdict.isFoul) {
+            game.phase = "ready"; game.verdict = null; game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
+            syncHUD(); renderArena(performance.now());
+          }
+        }, 1150);
+      }
+
+      function handleSlashRelease(releasePerfMs) {
+        const isPhantom = game.mode === "phantom";
+        const originPerf = game.zanShownMs !== null ? game.zanShownMs : releasePerfMs;
+        const reactionSec = Math.max(0, (releasePerfMs - originPerf) / 1000);
+        clearTimers(); game.holding = false; game.phase = "settled"; game.slashProgress = 0.01; game.flashAlpha = 0.8;
+        SoundEngine.playIaidoSlash();
+        if (isPhantom) {
+          const phantomSec = getPhantomBoutSec(game.boutIdx);
+          const outcome = compareBoutTimes(reactionSec, phantomSec);
+          const won = outcome === "win"; const isDraw = outcome === "draw";
+          game.slashActor = won ? "player" : "opponent";
+          window.setTimeout(() => { if (won) SoundEngine.playWin(); else if (isDraw) SoundEngine.playStanceCue(); else SoundEngine.playLoss(); }, 90);
+          game.phantomLog.push({ boutNum: game.boutIdx + 1, playerSec: reactionSec, phantomSec, outcome, won });
+          game.verdict = { won, isDraw, isFoul: false, title: isDraw ? `${game.boutIdx + 1}本目 引き分け` : `${game.boutIdx + 1}本目 ${won ? "勝利" : "残像勝ち"}`, sub: `自分 ${formatSec(reactionSec)} / 残像 ${formatSec(phantomSec)}`, hint: game.boutIdx + 1 < PHANTOM_BOUT_COUNT ? "次の一本へ（全三本記録）" : "三本完了・結果へ" };
+        } else {
+          const foe = getFoe();
+          const cpuSec = foe.cpuMinSec + Math.random() * Math.max(0, foe.cpuMaxSec - foe.cpuMinSec);
+          const won = reactionSec <= cpuSec;
+          game.slashActor = won ? "player" : "opponent";
+          window.setTimeout(() => { if (won) SoundEngine.playWin(); else SoundEngine.playLoss(); }, 90);
+          game.gauntletLog.push({ boutNum: foe.boutNum, tag: foe.tag, name: foe.name, won, playerSec: reactionSec, cpuSec });
+          game.verdict = { won, isFoul: false, title: won ? "一閃勝利！" : "一本負け・終了", sub: `自分 ${formatSec(reactionSec)} / 相手 ${formatSec(cpuSec)}`, hint: won ? "背後へ残心" : "一敗終了" };
+        }
+        syncHUD(); renderArena(performance.now());
+      }
+
+      function releaseHold() {
+        const releasedPerf = performance.now();
+        if (!game.holding && game.phase !== "holding_stance" && game.phase !== "zan_cue") return;
+        game.holding = false;
+        if (game.phase === "holding_stance") handleOtedukiFoul();
+        else if (game.phase === "zan_cue") handleSlashRelease(releasedPerf);
+        else syncHUD();
+      }
+
+      function nextBout() {
+        if (game.phase !== "settled") return;
+        if (game.verdict && game.verdict.isFoul) { initBout(game.boutIdx); return; }
+        if (game.mode === "gauntlet") {
+          const lostCurrent = game.verdict && !game.verdict.won;
+          if (lostCurrent || game.boutIdx + 1 >= GAUNTLET_FOES.length) { showSummary(); return; }
+          initBout(game.boutIdx + 1); return;
+        }
+        if (game.boutIdx + 1 < PHANTOM_BOUT_COUNT) initBout(game.boutIdx + 1);
+        else showSummary();
+      }
+
+      function renderRankingBoardRows(board) {
+        const listEl = $("rankingBoardList"); if (!listEl) return;
+        listEl.innerHTML = (board || []).slice(0, 3).map((row, idx) => {
+          const rankNum = idx + 1;
+          const medalCls = rankNum === 1 ? "rank-1" : rankNum === 2 ? "rank-2" : rankNum === 3 ? "rank-3" : "rank-other";
+          const splitText = Array.isArray(row.boutSecs) && row.boutSecs.length === 3 ? row.boutSecs.map((s, i) => `${i + 1}:${s.toFixed(3)}s`).join(" / ") : "";
+          const w = typeof row.wins === "number" ? row.wins : 0;
+          const l = typeof row.losses === "number" ? row.losses : 0;
+          const d = typeof row.draws === "number" ? row.draws : 0;
+          const marginVal = typeof row.margin === "number" ? row.margin : w - l;
+          const scoreCls = marginVal > 0 ? "tone-win" : marginVal < 0 ? "tone-loss" : "tone-draw";
+          return `<div class="record-item"><div class="record-left"><span class="rank-medal ${medalCls}">${rankNum}位</span><div><div class="record-name">${row.holder}</div><div class="record-sub tabular-sec">${splitText} · 合計 ${formatSec(row.totalSec)}</div></div></div><div class="record-right tabular-sec ${scoreCls}"><span>${w}勝${l}敗${d}分 (${formatSignedMargin(marginVal)})</span></div></div>`;
+        }).join("");
+      }
+
+      async function showSummary() {
+        clearTimers();
+        const isPhantom = game.mode === "phantom";
+        if (isPhantom) {
+          const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
+          const boutWins = game.phantomLog.filter((r) => r.outcome === "win").length;
+          const boutLosses = game.phantomLog.filter((r) => r.outcome === "loss").length;
+          const boutDraws = game.phantomLog.filter((r) => r.outcome === "draw").length;
+          const margin = boutWins - boutLosses;
+          const validSecs = game.phantomLog.map((r) => r.playerSec).filter((s) => typeof s === "number" && Number.isFinite(s));
+          const bestSec = validSecs.length > 0 ? Math.min(...validSecs) : null;
+          const avgSec = validSecs.length > 0 ? validSecs.reduce((a, b) => a + b, 0) / validSecs.length : null;
+          const totalSec = validSecs.length === PHANTOM_BOUT_COUNT ? Number((validSecs[0] + validSecs[1] + validSecs[2]).toFixed(3)) : null;
+          const board = game.phantomLog.length === PHANTOM_BOUT_COUNT ? await rankingStore.submitAndRefresh(validSecs, game.challengerName) : await rankingStore.refreshBoard();
+          updateTitleChampionUI();
+          if (margin > 0) SoundEngine.playVictory(); else if (margin < 0) SoundEngine.playLoss(); else SoundEngine.playStanceCue();
+          if ($("summaryKicker")) $("summaryKicker").textContent = "三本勝負 · 残像剣士";
+          if ($("summaryHeading")) $("summaryHeading").textContent = margin > 0 ? `残像撃破（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : margin < 0 ? `残像に及ばず（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : `引き分け（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）`;
+          if ($("summaryLead")) $("summaryLead").textContent = totalSec !== null ? `対 ${champ.holder} · 合計 ${formatSec(totalSec)}` : `対 ${champ.holder}`;
+          if ($("statOneLabel")) $("statOneLabel").textContent = "勝敗分";
+          if ($("statOneValue")) $("statOneValue").textContent = `${boutWins}勝${boutLosses}敗${boutDraws}分`;
+          if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
+          if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
+          if ($("statThreeLabel")) $("statThreeLabel").textContent = "合計";
+          if ($("statThreeValue")) $("statThreeValue").textContent = formatSec(totalSec !== null ? totalSec : avgSec);
+          if ($("recordHeading")) $("recordHeading").textContent = "各本比較（1・2・3本目）";
+          if ($("recordList")) $("recordList").innerHTML = game.phantomLog.map((row) => `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}本目</span><span class="record-name tabular-sec">${formatSec(row.playerSec)} vs ${formatSec(row.phantomSec)}</span></div><div class="record-right tabular-sec ${row.outcome === "draw" ? "tone-draw" : row.won ? "tone-win" : "tone-loss"}"><span>${row.outcome === "draw" ? "分" : row.won ? "勝" : "敗"}</span></div></div>`).join("");
+          if ($("rankingBoardCard")) $("rankingBoardCard").classList.remove("hidden");
+          renderRankingBoardRows(board);
+        } else {
+          const totalBouts = GAUNTLET_FOES.length;
+          const wins = game.gauntletLog.filter((r) => r.won).length;
+          const validSecs = game.gauntletLog.map((r) => r.playerSec).filter((s) => typeof s === "number" && Number.isFinite(s));
+          const bestSec = getBestReaction();
+          const avgSec = validSecs.length > 0 ? validSecs.reduce((a, b) => a + b, 0) / validSecs.length : null;
+          if (wins === totalBouts) SoundEngine.playVictory(); else SoundEngine.playLoss();
+          if ($("summaryKicker")) $("summaryKicker").textContent = "五番勝負";
+          if ($("summaryHeading")) $("summaryHeading").textContent = wins === totalBouts ? "五人抜き達成！" : `${wins}勝で終了`;
+          if ($("summaryLead")) $("summaryLead").textContent = "";
+          if ($("statOneLabel")) $("statOneLabel").textContent = "勝数";
+          if ($("statOneValue")) $("statOneValue").textContent = `${wins}/${totalBouts}`;
+          if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
+          if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
+          if ($("statThreeLabel")) $("statThreeLabel").textContent = "平均";
+          if ($("statThreeValue")) $("statThreeValue").textContent = formatSec(avgSec);
+          if ($("recordHeading")) $("recordHeading").textContent = "戦績";
+          if ($("recordList")) $("recordList").innerHTML = game.gauntletLog.map((row) => `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}戦</span><span class="record-name">${row.name}</span></div><div class="record-right tabular-sec"><span class="tone-gold">${formatSec(row.playerSec)}</span><span class="${row.won ? "tone-win" : "tone-loss"}">${row.won ? "勝" : "敗"}</span></div></div>`).join("");
+          if ($("rankingBoardCard")) $("rankingBoardCard").classList.add("hidden");
+        }
+        showView("summarySection");
+      }
+
+      function drawMoonlitBambooDojo(floorY, nowMs) {
+        if (!ctx) return;
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+        skyGrad.addColorStop(0, "#071017"); skyGrad.addColorStop(0.55, "#0e2224"); skyGrad.addColorStop(1, "#18332e");
+        ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, viewW, floorY);
+        const moonX = viewW * 0.74, moonY = floorY * 0.27, moonR = Math.max(24, Math.min(40, viewH * 0.11));
+        const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.6);
+        halo.addColorStop(0, "rgba(255, 248, 220, 0.34)"); halo.addColorStop(0.45, "rgba(165, 224, 195, 0.10)"); halo.addColorStop(1, "rgba(165, 224, 195, 0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fcf7e3"; ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
+        const sway = Math.sin(nowMs * 0.0012) * 3;
+        [0.08, 0.19, 0.31, 0.44, 0.58, 0.67, 0.85, 0.93].forEach((ratio, idx) => {
+          const bx = viewW * ratio, bw = 6 + (idx % 3) * 2.5;
+          ctx.fillStyle = idx % 2 === 0 ? "rgba(12, 28, 26, 0.72)" : "rgba(18, 42, 37, 0.65)";
+          ctx.beginPath(); ctx.moveTo(bx - bw * 0.5, floorY); ctx.lineTo(bx - bw * 0.42 + sway * (idx % 2 === 0 ? 1 : -0.7), 0); ctx.lineTo(bx + bw * 0.42 + sway * (idx % 2 === 0 ? 1 : -0.7), 0); ctx.lineTo(bx + bw * 0.5, floorY); ctx.closePath(); ctx.fill();
+        });
+        if (game.phase === "zan_cue") { ctx.fillStyle = "rgba(196, 50, 56, 0.22)"; ctx.fillRect(0, 0, viewW, floorY); }
+        const floorGrad = ctx.createLinearGradient(0, floorY, 0, viewH);
+        floorGrad.addColorStop(0, "#3b2c20"); floorGrad.addColorStop(0.25, "#2b2017"); floorGrad.addColorStop(1, "#1b140f");
+        ctx.fillStyle = floorGrad; ctx.fillRect(0, floorY, viewW, viewH - floorY);
+        ctx.strokeStyle = "#e3bc68"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(viewW, floorY); ctx.stroke();
+        ctx.save();
+        game.leaves.forEach((leaf) => {
+          ctx.save(); ctx.translate(leaf.x % viewW, leaf.y % Math.max(110, floorY)); ctx.rotate(leaf.rot);
+          ctx.fillStyle = "rgba(116, 196, 152, 0.55)"; ctx.beginPath(); ctx.ellipse(0, 0, leaf.size, leaf.size * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+
+      function drawDashAfterimage(fromX, toX, floorY, glowColor, alpha) {
+        if (!ctx || alpha <= 0.01) return;
+        ctx.save(); ctx.globalAlpha = Math.min(0.85, alpha);
+        const grad = ctx.createLinearGradient(fromX, 0, toX, 0);
+        grad.addColorStop(0, "rgba(255, 255, 255, 0)"); grad.addColorStop(0.55, glowColor); grad.addColorStop(1, "rgba(255, 255, 255, 0.85)");
+        ctx.strokeStyle = grad; ctx.lineCap = "round";
+        [18, 42, 66].forEach((offsetY, idx) => { ctx.lineWidth = idx === 1 ? 3.2 : 1.8; ctx.beginPath(); ctx.moveTo(fromX, floorY - offsetY); ctx.lineTo(toX, floorY - offsetY - 4); ctx.stroke(); });
+        ctx.restore();
+      }
+
+      function drawIaidoSwordsman(anchorX, floorY, facingDir, spec, nowMs) {
+        if (!ctx) return;
+        const scale = Math.max(0.86, Math.min(1.2, viewH / 320));
+        const pulse = spec.pose === "focus" ? Math.sin(nowMs * 0.015) * 1.4 : 0;
+        const isPhantom = Boolean(spec.isPhantom);
+        const auraWave = 0.72 + 0.28 * Math.sin(nowMs * 0.008);
+        let dy = pulse, lean = 0.04, frontFoot = 16, backFoot = -16;
+        if (spec.pose === "focus") { dy = 5 + pulse; lean = 0.14; frontFoot = 23; backFoot = -21; }
+        else if (spec.pose === "slash") { dy = 4; lean = 0.24; frontFoot = 30; backFoot = -22; }
+        else if (spec.pose === "zanshin") { dy = 1; lean = 0.04; frontFoot = 22; backFoot = -18; }
+        else if (spec.pose === "foul" || spec.pose === "loss") { dy = 6; lean = -0.16; frontFoot = 10; backFoot = -18; }
+        const silhouette = isPhantom ? "rgba(18, 42, 54, 0.78)" : "#10161d";
+        const haoriColor = isPhantom ? "rgba(62, 184, 214, 0.52)" : (spec.haoriAccent || "#2e5c4a");
+        const rimLight = isPhantom ? "rgba(146, 240, 255, 0.85)" : "rgba(235, 248, 240, 0.38)";
+        const bladeGlow = spec.slashGlow || "#8ee0b5";
+        ctx.save(); ctx.translate(anchorX, floorY); ctx.scale(facingDir * scale, scale);
+        if (isPhantom) {
+          const auraGrad = ctx.createRadialGradient(0, -48, 6, 0, -48, 56 * auraWave);
+          auraGrad.addColorStop(0, "rgba(114, 232, 255, 0.34)"); auraGrad.addColorStop(0.6, "rgba(64, 168, 212, 0.14)"); auraGrad.addColorStop(1, "rgba(64, 168, 212, 0)");
+          ctx.fillStyle = auraGrad; ctx.beginPath(); ctx.arc(0, -48, 56 * auraWave, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = isPhantom ? "rgba(114, 232, 255, 0.24)" : "rgba(0, 0, 0, 0.44)";
+        ctx.beginPath(); ctx.ellipse(0, 0, 32, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.translate(0, dy);
+        ctx.fillStyle = silhouette; ctx.strokeStyle = rimLight; ctx.lineWidth = isPhantom ? 1.8 : 1.4;
+        ctx.beginPath(); ctx.moveTo(-14, -52); ctx.lineTo(14, -52); ctx.lineTo(frontFoot + 6, -3); ctx.lineTo(frontFoot - 6, -3); ctx.lineTo(0, -24); ctx.lineTo(backFoot + 6, -3); ctx.lineTo(backFoot - 6, -3); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.save(); ctx.translate(0, -52); ctx.rotate(lean);
+        ctx.fillStyle = haoriColor; ctx.beginPath(); ctx.moveTo(-14, -34); ctx.lineTo(13, -34); ctx.lineTo(16, -2); ctx.lineTo(-17, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = isPhantom ? "#a8f3ff" : "#f2efe6"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(4, -33); ctx.lineTo(10, -18); ctx.stroke();
+        ctx.fillStyle = silhouette; ctx.beginPath(); ctx.arc(2, -45, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (spec.pose === "slash") {
+          ctx.save(); ctx.translate(15, -14); ctx.rotate(-0.28); ctx.fillStyle = "#1c191a"; ctx.fillRect(-14, -2.5, 16, 5);
+          ctx.shadowColor = bladeGlow; ctx.shadowBlur = 12; ctx.fillStyle = spec.slashCore || "#ffffff";
+          ctx.beginPath(); ctx.moveTo(4, -2.2); ctx.lineTo(94, -1.0); ctx.lineTo(100, 0.5); ctx.lineTo(4, 2.2); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.restore();
+        } else {
+          ctx.save(); ctx.translate(2, -4); ctx.rotate(-0.22); ctx.fillStyle = "#0e1217"; ctx.strokeStyle = isPhantom ? "rgba(114, 232, 255, 0.78)" : "rgba(227, 188, 104, 0.55)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(-48, -2.6, 56, 5.2, 2.5); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+        ctx.restore(); ctx.restore(); ctx.restore();
+      }
+
+      function drawCrescentSlash(centerX, centerY, dir, progress, coreColor, glowColor) {
+        if (!ctx) return;
+        const alpha = Math.max(0, 1 - progress * 0.65);
+        ctx.save(); ctx.translate(centerX, centerY); ctx.scale(dir, 1); ctx.globalAlpha = alpha;
+        const slashGrad = ctx.createLinearGradient(-145, 45, 165, -55);
+        slashGrad.addColorStop(0, "rgba(255, 255, 255, 0)"); slashGrad.addColorStop(0.32, glowColor || "#e3bc68"); slashGrad.addColorStop(0.68, coreColor || "#ffffff"); slashGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = slashGrad; ctx.beginPath(); ctx.moveTo(-145, 45); ctx.quadraticCurveTo(10, -24, 165, -55); ctx.quadraticCurveTo(18, -10, -145, 45); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function renderArena(nowMs) {
+        if (!canvas || !ctx) return;
+        const foe = getFoe(); const floorY = Math.round(viewH * 0.80);
+        ctx.clearRect(0, 0, viewW, viewH); drawMoonlitBambooDojo(floorY, nowMs);
+        const baseLeftX = Math.max(66, viewW * 0.22), baseRightX = Math.min(viewW - 66, viewW * 0.78);
+        const playerBehindOppX = Math.min(viewW - 52, baseRightX + Math.max(44, viewW * 0.1));
+        const oppBehindPlayerX = Math.max(52, baseLeftX - Math.max(44, viewW * 0.1));
+        let playerX = baseLeftX, playerFacing = 1, playerPose = "kamae";
+        let oppX = baseRightX, oppFacing = -1, oppPose = "kamae";
+        let showSlashArc = false, slashArcX = viewW * 0.5, slashDir = 1, slashT = 0;
+        const isPhantomMode = game.mode === "phantom";
+        const isFoul = Boolean(game.verdict && game.verdict.isFoul);
+        const playerWon = Boolean(game.verdict && game.verdict.won);
+        const animActive = game.slashProgress > 0 && game.slashProgress < 1;
+        const oppCore = isPhantomMode ? "#e8fbff" : foe.slashCore;
+        const oppGlow = isPhantomMode ? "#72e8ff" : foe.slashGlow;
+        let slashCore = "#f2fff8", slashGlow = "#6fd4a0";
+        if (game.phase === "holding_stance" || game.phase === "zan_cue") { playerPose = "focus"; oppPose = "focus"; }
+        else if (game.phase === "settled") {
+          if (isFoul || (game.slashActor === "opponent" && !playerWon)) {
+            playerPose = isFoul ? "foul" : "loss"; slashCore = oppCore; slashGlow = oppGlow;
+            if (animActive) {
+              const ease = 1 - Math.pow(1 - Math.min(1, game.slashProgress * 1.45), 3);
+              oppX = baseRightX + (oppBehindPlayerX - baseRightX) * ease; oppFacing = -1; oppPose = "slash";
+              showSlashArc = true; slashArcX = viewW * 0.48; slashDir = -1; slashT = game.slashProgress;
+              drawDashAfterimage(baseRightX, oppX, floorY, oppGlow, 0.85 * (1 - game.slashProgress * 0.4));
+            } else { oppX = oppBehindPlayerX; oppFacing = 1; oppPose = "zanshin"; drawDashAfterimage(baseRightX, oppBehindPlayerX, floorY, oppGlow, 0.25); }
+          } else if (playerWon) {
+            oppPose = "loss";
+            if (animActive) {
+              const ease = 1 - Math.pow(1 - Math.min(1, game.slashProgress * 1.45), 3);
+              playerX = baseLeftX + (playerBehindOppX - baseLeftX) * ease; playerFacing = 1; playerPose = "slash";
+              showSlashArc = true; slashArcX = viewW * 0.52; slashDir = 1; slashT = game.slashProgress;
+              drawDashAfterimage(baseLeftX, playerX, floorY, "#8ee0b5", 0.85 * (1 - game.slashProgress * 0.4));
+            } else { playerX = playerBehindOppX; playerFacing = -1; playerPose = "zanshin"; drawDashAfterimage(baseLeftX, playerBehindOppX, floorY, "#8ee0b5", 0.25); }
+          }
+        }
+        drawIaidoSwordsman(oppX, floorY, oppFacing, { pose: oppPose, isPhantom: isPhantomMode, haoriAccent: isPhantomMode ? "#2a8ea8" : foe.haoriAccent, slashCore: oppCore, slashGlow: oppGlow }, nowMs);
+        drawIaidoSwordsman(playerX, floorY, playerFacing, { pose: playerPose, isPhantom: false, haoriAccent: "#2e6b54", slashCore: "#f2fff8", slashGlow: "#6fd4a0" }, nowMs);
+        if (showSlashArc) drawCrescentSlash(slashArcX, floorY - 60, slashDir, slashT, slashCore, slashGlow);
+        if (game.flashAlpha > 0.01) { ctx.save(); ctx.fillStyle = `rgba(255, 252, 240, ${Math.min(0.85, game.flashAlpha)})`; ctx.fillRect(0, 0, viewW, viewH); ctx.restore(); }
+      }
+
+      let lastTick = performance.now();
+      function tickLoop(now) {
+        const current = typeof now === "number" ? now : performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (current - lastTick) / 1000));
+        lastTick = current;
+        const matchSec = $("matchSection");
+        if (matchSec && !matchSec.classList.contains("hidden")) {
+          game.leaves.forEach((leaf) => {
+            leaf.x += leaf.vx * dt; leaf.y += leaf.vy * dt; leaf.rot += leaf.vrot * dt;
+            if (leaf.x < -10) leaf.x = viewW + 10;
+            if (leaf.y > viewH * 0.8) { leaf.y = -8; leaf.x = Math.random() * viewW; }
+          });
+          if (game.slashProgress > 0 && game.slashProgress < 1) game.slashProgress = Math.min(1, game.slashProgress + dt * 2.3);
+          if (game.flashAlpha > 0) game.flashAlpha = Math.max(0, game.flashAlpha - dt * 3.8);
+          renderArena(current);
+        }
+        requestAnimationFrame(tickLoop);
+      }
+
+      if ($("audioToggleBtn")) $("audioToggleBtn").addEventListener("click", () => {
+        SoundEngine.muted = !SoundEngine.muted;
+        if (SoundEngine.muted) $("audioToggleBtn").textContent = "🔇 音：切";
+        else { SoundEngine.ensureCtx(); $("audioToggleBtn").textContent = "🔊 音：入"; }
+      });
+      if ($("homeBtn")) $("homeBtn").addEventListener("click", () => { clearTimers(); game.holding = false; showView("titleSection"); });
+      if ($("modeGauntletBtn")) $("modeGauntletBtn").addEventListener("click", () => { SoundEngine.ensureCtx(); setMode("gauntlet"); });
+      if ($("modeRankingBtn")) $("modeRankingBtn").addEventListener("click", () => { SoundEngine.ensureCtx(); setMode("phantom"); });
+      if ($("startBtn")) $("startBtn").addEventListener("click", handleStartButtonClick);
+      if ($("cancelNameModalBtn")) $("cancelNameModalBtn").addEventListener("click", closeNameModal);
+      if ($("confirmNameModalBtn")) $("confirmNameModalBtn").addEventListener("click", () => {
+        const input = $("challengerNameInput");
+        game.challengerName = saveChallengerName(input ? input.value : game.challengerName);
+        closeNameModal(); startSelectedMode("phantom");
+      });
+      if ($("challengerNameInput")) $("challengerNameInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); game.challengerName = saveChallengerName(e.currentTarget ? e.currentTarget.value : ""); closeNameModal(); startSelectedMode("phantom"); }
+        else if (e.key === "Escape") { e.preventDefault(); closeNameModal(); }
+      });
+      if ($("nameModal")) $("nameModal").addEventListener("click", (e) => { if (e.target === $("nameModal")) closeNameModal(); });
+      if ($("nextBoutBtn")) $("nextBoutBtn").addEventListener("click", nextBout);
+      if ($("retryBtn")) $("retryBtn").addEventListener("click", () => { SoundEngine.ensureCtx(); if (game.mode === "phantom") openNameModal(); else startSelectedMode("gauntlet"); });
+      if ($("backTitleBtn")) $("backTitleBtn").addEventListener("click", () => { clearTimers(); game.holding = false; showView("titleSection"); });
+      if ($("clearBoardBtn")) $("clearBoardBtn").addEventListener("click", async () => { clearLocalBoard(); const refreshed = await rankingStore.refreshBoard(); updateTitleChampionUI(); renderRankingBoardRows(refreshed); });
+
+      const holdPad = $("stanceHoldBtn");
+      if (holdPad) {
+        holdPad.addEventListener("pointerdown", (e) => { e.preventDefault(); if (game.phase === "ready") { try { holdPad.setPointerCapture(e.pointerId); } catch (_) {} beginHold(); } });
+        holdPad.addEventListener("pointerup", (e) => { e.preventDefault(); releaseHold(); });
+        holdPad.addEventListener("pointercancel", releaseHold);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "Enter") {
+          const nameModal = $("nameModal"); if (nameModal && !nameModal.classList.contains("hidden")) return;
+          const titleSec = $("titleSection"), matchSec = $("matchSection");
+          if (titleSec && !titleSec.classList.contains("hidden")) { e.preventDefault(); if (e.repeat) return; handleStartButtonClick(); return; }
+          if (!matchSec || matchSec.classList.contains("hidden")) return;
+          e.preventDefault(); if (e.repeat) return;
+          if (game.phase === "ready") beginHold(); else if (game.phase === "settled") nextBout();
+        }
+      });
+      window.addEventListener("keyup", (e) => { if (e.code === "Space" || e.code === "Enter") { const matchSec = $("matchSection"); if (!matchSec || matchSec.classList.contains("hidden")) return; e.preventDefault(); releaseHold(); } });
+      window.addEventListener("blur", () => { if (game.holding) releaseHold(); });
+      window.addEventListener("resize", () => { const matchSec = $("matchSection"); if (matchSec && !matchSec.classList.contains("hidden")) { resizeCanvas(); renderArena(performance.now()); } });
+
+      initBambooLeaves();
+      rankingStore.refreshBoard().then(updateTitleChampionUI);
+      updateTitleChampionUI();
+      setMode("gauntlet");
+      showView("titleSection");
+      requestAnimationFrame(tickLoop);
+    })();
+  </script>
+</body>
+</html>
