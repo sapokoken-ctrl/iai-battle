@@ -297,7 +297,7 @@
           </div>
           <div class="mode-meta-row">
             <span>全5戦 · 合図で抜刀</span>
-            <span>敗北で終了</span>
+            <span>お手付き2回で終了</span>
           </div>
         </button>
 
@@ -315,7 +315,7 @@
 
       <div class="quick-rule-box">
         <span class="quick-rule-title">遊び方・勝敗ルール</span>
-        <div>長押しで構え、「斬！」の合図で離して抜刀（前の離しはお手付き）。五番勝負は1敗で終了、三本勝負は3本すべて記録し、1本ごとの勝敗（同タイムは分）・勝ち越し数と合計タイムで番付を競います。</div>
+        <div>長押しで構え、「斬！」の合図で離して抜刀（前の離しはお手付き・<strong>2回で強制負け</strong>）。「斬！」後に相手タイムを超えると相手が先制斬りして負けになります。</div>
       </div>
 
       <div id="phantomInfoCard" class="panel-card hidden">
@@ -379,7 +379,7 @@
             次の一本へ
           </button>
         </div>
-        <span id="deckStatusText" class="deck-status">長押しで構え →「斬！」で離す（前離しはお手付き）</span>
+        <span id="deckStatusText" class="deck-status">長押しで構え →「斬！」で離す（お手付き2回で強制負け）</span>
       </div>
     </section>
 
@@ -449,6 +449,7 @@
       const LOCAL_BOARD_KEY = "iaido_phantom_afterimage_board_v1";
       const CHALLENGER_NAME_KEY = "iaido_challenger_name_v1";
       const PHANTOM_BOUT_COUNT = 3;
+      const MAX_FOULS = 2;
 
       const DEFAULT_CHAMPION_RECORD = {
         id: "default-phantom-1st",
@@ -765,8 +766,12 @@
         holding: false,
         stanceStartedMs: null,
         zanShownMs: null,
+        rivalCutSec: null,
         waitTimer: null,
         foulTimer: null,
+        rivalCutTimer: null,
+        foulCount: 0,
+        forcedLoss: false,
         gauntletLog: [],
         phantomLog: [],
         verdict: null,
@@ -792,6 +797,7 @@
       function clearTimers() {
         if (game.waitTimer !== null) { clearTimeout(game.waitTimer); game.waitTimer = null; }
         if (game.foulTimer !== null) { clearTimeout(game.foulTimer); game.foulTimer = null; }
+        if (game.rivalCutTimer !== null) { clearTimeout(game.rivalCutTimer); game.rivalCutTimer = null; }
       }
 
       function resizeCanvas() {
@@ -874,16 +880,16 @@
         }
         if ($("hudMidLabel")) $("hudMidLabel").textContent = isPhantom ? "残像剣士" : "対戦相手";
         if ($("hudMidValue")) $("hudMidValue").textContent = isPhantom ? champ.holder : foe.name;
-        if ($("hudRightLabel")) $("hudRightLabel").textContent = isPhantom ? "勝敗分·最速" : "戦果·最速";
+        if ($("hudRightLabel")) $("hudRightLabel").textContent = isPhantom ? "勝敗·反則" : "戦果·反則";
         if ($("hudRightValue")) {
           if (isPhantom) {
             const pWins = game.phantomLog.filter((r) => r.outcome === "win").length;
             const oWins = game.phantomLog.filter((r) => r.outcome === "loss").length;
             const draws = game.phantomLog.filter((r) => r.outcome === "draw").length;
-            $("hudRightValue").textContent = `${pWins}勝${oWins}敗${draws}分 · ${formatSec(best)}`;
+            $("hudRightValue").textContent = `${pWins}勝${oWins}敗${draws}分 · 反${game.foulCount}/${MAX_FOULS}`;
           } else {
             const wins = game.gauntletLog.filter((r) => r.won).length;
-            $("hudRightValue").textContent = `${wins}勝 · ${formatSec(best)}`;
+            $("hudRightValue").textContent = `${wins}勝 · 反${game.foulCount}/${MAX_FOULS}`;
           }
         }
         if ($("zanBanner")) $("zanBanner").classList.toggle("hidden", game.phase !== "zan_cue");
@@ -907,15 +913,15 @@
           leftBadge.textContent = "納刀・構え"; rightBadge.textContent = isPhantom ? `残像 ${formatSec(getPhantomBoutSec(game.boutIdx))}` : foe.maai;
         } else if (game.phase === "holding_stance") {
           holdBtn.disabled = false; holdBtn.textContent = "構え中…「斬！」で離す"; nextBtn.classList.add("hidden");
-          statusEl.textContent = "「斬！」前の離しはお手付き"; leftBadge.textContent = "構え中"; rightBadge.textContent = isPhantom ? `第${game.boutIdx + 1}本` : foe.maai;
+          statusEl.textContent = `お手付き ${game.foulCount}/${MAX_FOULS}（2回で強制負け）`; leftBadge.textContent = "構え中"; rightBadge.textContent = isPhantom ? `第${game.boutIdx + 1}本` : foe.maai;
         } else if (game.phase === "zan_cue") {
           holdBtn.disabled = false; holdBtn.textContent = "今だ！離せ！"; nextBtn.classList.add("hidden");
-          statusEl.textContent = "今すぐ離す！"; leftBadge.textContent = "抜刀"; rightBadge.textContent = "一閃";
+          statusEl.textContent = `相手 ${formatSec(game.rivalCutSec)} 以内に離せ！`; leftBadge.textContent = "抜刀"; rightBadge.textContent = "一閃";
         } else if (game.phase === "settled") {
-          holdBtn.disabled = true; holdBtn.textContent = "一本記録"; nextBtn.classList.remove("hidden");
+          holdBtn.disabled = true; holdBtn.textContent = game.forcedLoss ? "強制負け" : "一本記録"; nextBtn.classList.remove("hidden");
           const isFoul = Boolean(game.verdict && game.verdict.isFoul);
           const isLastBout = game.boutIdx >= (isPhantom ? PHANTOM_BOUT_COUNT : GAUNTLET_FOES.length) - 1;
-          const willEndNow = !isFoul && ((!isPhantom && game.verdict && !game.verdict.won) || isLastBout);
+          const willEndNow = game.forcedLoss || (!isFoul && ((!isPhantom && game.verdict && !game.verdict.won) || isLastBout));
           nextBtn.textContent = willEndNow ? "結果へ" : "次の一本へ";
           statusEl.textContent = game.verdict ? game.verdict.hint : "";
           leftBadge.textContent = game.verdict && game.verdict.won ? "残心" : "終了";
@@ -926,8 +932,8 @@
       function initBout(index) {
         clearTimers();
         game.boutIdx = index; game.phase = "ready"; game.holding = false;
-        game.stanceStartedMs = null; game.zanShownMs = null; game.verdict = null;
-        game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
+        game.stanceStartedMs = null; game.zanShownMs = null; game.rivalCutSec = null;
+        game.verdict = null; game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
         syncHUD(); renderArena(performance.now());
       }
 
@@ -937,6 +943,8 @@
           clearTimers();
           game.submissionId = createSubmissionId();
           game.summarySubmitted = false;
+          game.foulCount = 0;
+          game.forcedLoss = false;
           game.gauntletLog = []; game.phantomLog = []; game.verdict = null;
           game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
           if (game.mode === "phantom") { await rankingStore.refreshBoard(); updateTitleChampionUI(); }
@@ -944,18 +952,65 @@
         } catch (_) { showView("matchSection"); initBout(0); }
       }
 
+      function handleRivalCutTimeout() {
+        if (game.phase !== "zan_cue") return;
+        clearTimers();
+        game.holding = false;
+        game.phase = "settled";
+        game.slashProgress = 0.01;
+        game.slashActor = "opponent";
+        game.flashAlpha = 0.72;
+        SoundEngine.playIaidoSlash();
+        window.setTimeout(() => SoundEngine.playLoss(), 90);
+
+        const rivalSec = typeof game.rivalCutSec === "number" ? game.rivalCutSec : 0.25;
+        if (game.mode === "phantom") {
+          game.phantomLog.push({ boutNum: game.boutIdx + 1, playerSec: null, phantomSec: rivalSec, outcome: "loss", won: false, timedOut: true });
+          game.verdict = {
+            won: false, isDraw: false, isFoul: false,
+            title: `${game.boutIdx + 1}本目 残像に先んじられた！`,
+            sub: `相手 ${formatSec(rivalSec)} 超過`,
+            hint: game.boutIdx + 1 < PHANTOM_BOUT_COUNT ? "次の一本へ（全三本記録）" : "三本完了・結果へ"
+          };
+        } else {
+          const foe = getFoe();
+          game.gauntletLog.push({ boutNum: foe.boutNum, tag: foe.tag, name: foe.name, won: false, playerSec: null, cpuSec: rivalSec, timedOut: true });
+          game.verdict = {
+            won: false, isFoul: false,
+            title: "見切られた！一本負け",
+            sub: `相手 ${formatSec(rivalSec)} 超過`,
+            hint: "一敗終了"
+          };
+        }
+        syncHUD();
+        renderArena(performance.now());
+      }
+
       function triggerZanNow() {
         if (game.phase !== "holding_stance") return;
         const shownPerf = performance.now();
-        game.zanShownMs = shownPerf; game.phase = "zan_cue";
-        SoundEngine.playZanCue(); syncHUD(); renderArena(shownPerf);
+        game.zanShownMs = shownPerf;
+        game.phase = "zan_cue";
+        if (game.mode === "phantom") {
+          game.rivalCutSec = getPhantomBoutSec(game.boutIdx);
+        } else {
+          const foe = getFoe();
+          game.rivalCutSec = foe.cpuMinSec + Math.random() * Math.max(0, foe.cpuMaxSec - foe.cpuMinSec);
+        }
+        SoundEngine.playZanCue();
+        syncHUD();
+        renderArena(shownPerf);
+        game.rivalCutTimer = window.setTimeout(() => {
+          game.rivalCutTimer = null;
+          handleRivalCutTimeout();
+        }, Math.max(40, game.rivalCutSec * 1000));
       }
 
       function beginHold() {
         if (game.phase !== "ready") return;
         const isPhantom = game.mode === "phantom"; const foe = getFoe();
         game.holding = true; game.phase = "holding_stance";
-        game.stanceStartedMs = performance.now(); game.zanShownMs = null; game.verdict = null;
+        game.stanceStartedMs = performance.now(); game.zanShownMs = null; game.rivalCutSec = null; game.verdict = null;
         SoundEngine.playStanceCue(); syncHUD(); renderArena(game.stanceStartedMs);
         const minSec = isPhantom ? 1.05 : foe.waitMinSec;
         const maxSec = isPhantom ? 3.45 : foe.waitMaxSec;
@@ -964,14 +1019,40 @@
       }
 
       function handleOtedukiFoul() {
-        clearTimers(); game.holding = false; game.zanShownMs = null;
-        game.phase = "settled"; game.slashProgress = 0.01; game.slashActor = "opponent"; game.flashAlpha = 0.35;
+        clearTimers();
+        game.holding = false;
+        game.zanShownMs = null;
+        game.foulCount += 1;
+        game.phase = "settled";
+        game.slashProgress = 0.01;
+        game.slashActor = "opponent";
+        game.flashAlpha = 0.45;
         SoundEngine.playFoul();
-        game.verdict = { won: false, isFoul: true, title: "お手付き！", sub: "「斬！」前に離しました", hint: "この一本をやり直し" };
-        syncHUD(); renderArena(performance.now());
+
+        if (game.foulCount >= MAX_FOULS) {
+          game.forcedLoss = true;
+          game.verdict = {
+            won: false, isFoul: true,
+            title: "お手付き二回・強制負け！",
+            sub: `反則 ${game.foulCount}/${MAX_FOULS} 回`,
+            hint: "結果へ進む"
+          };
+          syncHUD();
+          renderArena(performance.now());
+          return;
+        }
+
+        game.verdict = {
+          won: false, isFoul: true,
+          title: `お手付き！(${game.foulCount}/${MAX_FOULS})`,
+          sub: "「斬！」前に離しました・次は強制負け",
+          hint: "この一本をやり直し"
+        };
+        syncHUD();
+        renderArena(performance.now());
         game.foulTimer = window.setTimeout(() => {
           game.foulTimer = null;
-          if (game.phase === "settled" && game.verdict && game.verdict.isFoul) {
+          if (game.phase === "settled" && game.verdict && game.verdict.isFoul && !game.forcedLoss) {
             game.phase = "ready"; game.verdict = null; game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
             syncHUD(); renderArena(performance.now());
           }
@@ -985,7 +1066,7 @@
         clearTimers(); game.holding = false; game.phase = "settled"; game.slashProgress = 0.01; game.flashAlpha = 0.8;
         SoundEngine.playIaidoSlash();
         if (isPhantom) {
-          const phantomSec = getPhantomBoutSec(game.boutIdx);
+          const phantomSec = typeof game.rivalCutSec === "number" ? game.rivalCutSec : getPhantomBoutSec(game.boutIdx);
           const outcome = compareBoutTimes(reactionSec, phantomSec);
           const won = outcome === "win"; const isDraw = outcome === "draw";
           game.slashActor = won ? "player" : "opponent";
@@ -994,7 +1075,7 @@
           game.verdict = { won, isDraw, isFoul: false, title: isDraw ? `${game.boutIdx + 1}本目 引き分け` : `${game.boutIdx + 1}本目 ${won ? "勝利" : "残像勝ち"}`, sub: `自分 ${formatSec(reactionSec)} / 残像 ${formatSec(phantomSec)}`, hint: game.boutIdx + 1 < PHANTOM_BOUT_COUNT ? "次の一本へ（全三本記録）" : "三本完了・結果へ" };
         } else {
           const foe = getFoe();
-          const cpuSec = foe.cpuMinSec + Math.random() * Math.max(0, foe.cpuMaxSec - foe.cpuMinSec);
+          const cpuSec = typeof game.rivalCutSec === "number" ? game.rivalCutSec : (foe.cpuMinSec + Math.random() * Math.max(0, foe.cpuMaxSec - foe.cpuMinSec));
           const won = reactionSec <= cpuSec;
           game.slashActor = won ? "player" : "opponent";
           window.setTimeout(() => { if (won) SoundEngine.playWin(); else SoundEngine.playLoss(); }, 90);
@@ -1015,6 +1096,7 @@
 
       function nextBout() {
         if (game.phase !== "settled") return;
+        if (game.forcedLoss) { showSummary(); return; }
         if (game.verdict && game.verdict.isFoul) { initBout(game.boutIdx); return; }
         if (game.mode === "gauntlet") {
           const lostCurrent = game.verdict && !game.verdict.won;
@@ -1047,28 +1129,50 @@
           if (game.summarySubmitted) { showView("summarySection"); return; }
           game.summarySubmitted = true;
           const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
-          const boutWins = game.phantomLog.filter((r) => r.outcome === "win").length;
-          const boutLosses = game.phantomLog.filter((r) => r.outcome === "loss").length;
-          const boutDraws = game.phantomLog.filter((r) => r.outcome === "draw").length;
-          const margin = boutWins - boutLosses;
+          const completedAll = game.phantomLog.length === PHANTOM_BOUT_COUNT && game.phantomLog.every((r) => typeof r.playerSec === "number" && Number.isFinite(r.playerSec));
           const validSecs = game.phantomLog.map((r) => r.playerSec).filter((s) => typeof s === "number" && Number.isFinite(s));
           const bestSec = validSecs.length > 0 ? Math.min(...validSecs) : null;
           const avgSec = validSecs.length > 0 ? validSecs.reduce((a, b) => a + b, 0) / validSecs.length : null;
-          const totalSec = validSecs.length === PHANTOM_BOUT_COUNT ? Number((validSecs[0] + validSecs[1] + validSecs[2]).toFixed(3)) : null;
-          const board = game.phantomLog.length === PHANTOM_BOUT_COUNT ? await rankingStore.submitAndRefresh(validSecs, game.challengerName, game.submissionId) : await rankingStore.refreshBoard();
+          const totalSec = completedAll ? Number((validSecs[0] + validSecs[1] + validSecs[2]).toFixed(3)) : null;
+
+          const board = (!game.forcedLoss && completedAll)
+            ? await rankingStore.submitAndRefresh(validSecs, game.challengerName, game.submissionId)
+            : await rankingStore.refreshBoard();
           updateTitleChampionUI();
-          if (margin > 0) SoundEngine.playVictory(); else if (margin < 0) SoundEngine.playLoss(); else SoundEngine.playStanceCue();
-          if ($("summaryKicker")) $("summaryKicker").textContent = "三本勝負 · 残像剣士";
-          if ($("summaryHeading")) $("summaryHeading").textContent = margin > 0 ? `残像撃破（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : margin < 0 ? `残像に及ばず（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : `引き分け（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）`;
-          if ($("summaryLead")) $("summaryLead").textContent = totalSec !== null ? `対 ${champ.holder} · 合計 ${formatSec(totalSec)}` : `対 ${champ.holder}`;
-          if ($("statOneLabel")) $("statOneLabel").textContent = "勝敗分";
-          if ($("statOneValue")) $("statOneValue").textContent = `${boutWins}勝${boutLosses}敗${boutDraws}分`;
-          if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
-          if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
-          if ($("statThreeLabel")) $("statThreeLabel").textContent = "合計";
-          if ($("statThreeValue")) $("statThreeValue").textContent = formatSec(totalSec !== null ? totalSec : avgSec);
+
+          if (game.forcedLoss) {
+            SoundEngine.playLoss();
+            if ($("summaryKicker")) $("summaryKicker").textContent = "三本勝負 · 失格";
+            if ($("summaryHeading")) $("summaryHeading").textContent = "お手付き二回・強制負け";
+            if ($("summaryLead")) $("summaryLead").textContent = `対 ${champ.holder} · 未完走のため番付未登録`;
+            if ($("statOneLabel")) $("statOneLabel").textContent = "勝敗分";
+            if ($("statOneValue")) $("statOneValue").textContent = "強制負け";
+            if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
+            if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
+            if ($("statThreeLabel")) $("statThreeLabel").textContent = "反則";
+            if ($("statThreeValue")) $("statThreeValue").textContent = `${game.foulCount}/${MAX_FOULS}`;
+          } else {
+            const boutWins = game.phantomLog.filter((r) => r.outcome === "win").length;
+            const boutLosses = game.phantomLog.filter((r) => r.outcome === "loss").length;
+            const boutDraws = game.phantomLog.filter((r) => r.outcome === "draw").length;
+            const margin = boutWins - boutLosses;
+            if (margin > 0) SoundEngine.playVictory(); else if (margin < 0) SoundEngine.playLoss(); else SoundEngine.playStanceCue();
+            if ($("summaryKicker")) $("summaryKicker").textContent = "三本勝負 · 残像剣士";
+            if ($("summaryHeading")) $("summaryHeading").textContent = margin > 0 ? `残像撃破（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : margin < 0 ? `残像に及ばず（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）` : `引き分け（${boutWins}勝${boutLosses}敗${boutDraws}分 · ${formatSignedMargin(margin)}）`;
+            if ($("summaryLead")) $("summaryLead").textContent = totalSec !== null ? `対 ${champ.holder} · 合計 ${formatSec(totalSec)}` : `対 ${champ.holder}`;
+            if ($("statOneLabel")) $("statOneLabel").textContent = "勝敗分";
+            if ($("statOneValue")) $("statOneValue").textContent = `${boutWins}勝${boutLosses}敗${boutDraws}分`;
+            if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
+            if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
+            if ($("statThreeLabel")) $("statThreeLabel").textContent = "合計";
+            if ($("statThreeValue")) $("statThreeValue").textContent = formatSec(totalSec !== null ? totalSec : avgSec);
+          }
+
           if ($("recordHeading")) $("recordHeading").textContent = "各本比較（1・2・3本目）";
-          if ($("recordList")) $("recordList").innerHTML = game.phantomLog.map((row) => `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}本目</span><span class="record-name tabular-sec">${formatSec(row.playerSec)} vs ${formatSec(row.phantomSec)}</span></div><div class="record-right tabular-sec ${row.outcome === "draw" ? "tone-draw" : row.won ? "tone-win" : "tone-loss"}"><span>${row.outcome === "draw" ? "分" : row.won ? "勝" : "敗"}</span></div></div>`).join("");
+          if ($("recordList")) $("recordList").innerHTML = game.phantomLog.map((row) => {
+            const leftText = row.timedOut ? `時間切れ (相手 ${formatSec(row.phantomSec)})` : `${formatSec(row.playerSec)} vs ${formatSec(row.phantomSec)}`;
+            return `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}本目</span><span class="record-name tabular-sec">${leftText}</span></div><div class="record-right tabular-sec ${row.outcome === "draw" ? "tone-draw" : row.won ? "tone-win" : "tone-loss"}"><span>${row.outcome === "draw" ? "分" : row.won ? "勝" : "敗"}</span></div></div>`;
+          }).join("");
           if ($("rankingBoardCard")) $("rankingBoardCard").classList.remove("hidden");
           renderRankingBoardRows(board);
         } else {
@@ -1077,18 +1181,21 @@
           const validSecs = game.gauntletLog.map((r) => r.playerSec).filter((s) => typeof s === "number" && Number.isFinite(s));
           const bestSec = getBestReaction();
           const avgSec = validSecs.length > 0 ? validSecs.reduce((a, b) => a + b, 0) / validSecs.length : null;
-          if (wins === totalBouts) SoundEngine.playVictory(); else SoundEngine.playLoss();
-          if ($("summaryKicker")) $("summaryKicker").textContent = "五番勝負";
-          if ($("summaryHeading")) $("summaryHeading").textContent = wins === totalBouts ? "五人抜き達成！" : `${wins}勝で終了`;
+          if (wins === totalBouts && !game.forcedLoss) SoundEngine.playVictory(); else SoundEngine.playLoss();
+          if ($("summaryKicker")) $("summaryKicker").textContent = game.forcedLoss ? "五番勝負 · 失格" : "五番勝負";
+          if ($("summaryHeading")) $("summaryHeading").textContent = game.forcedLoss ? `お手付き二回・強制負け（${wins}勝）` : (wins === totalBouts ? "五人抜き達成！" : `${wins}勝で終了`);
           if ($("summaryLead")) $("summaryLead").textContent = "";
           if ($("statOneLabel")) $("statOneLabel").textContent = "勝数";
           if ($("statOneValue")) $("statOneValue").textContent = `${wins}/${totalBouts}`;
           if ($("statTwoLabel")) $("statTwoLabel").textContent = "最速";
           if ($("statTwoValue")) $("statTwoValue").textContent = formatSec(bestSec);
-          if ($("statThreeLabel")) $("statThreeLabel").textContent = "平均";
-          if ($("statThreeValue")) $("statThreeValue").textContent = formatSec(avgSec);
+          if ($("statThreeLabel")) $("statThreeLabel").textContent = "反則";
+          if ($("statThreeValue")) $("statThreeValue").textContent = `${game.foulCount}/${MAX_FOULS}`;
           if ($("recordHeading")) $("recordHeading").textContent = "戦績";
-          if ($("recordList")) $("recordList").innerHTML = game.gauntletLog.map((row) => `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}戦</span><span class="record-name">${row.name}</span></div><div class="record-right tabular-sec"><span class="tone-gold">${formatSec(row.playerSec)}</span><span class="${row.won ? "tone-win" : "tone-loss"}">${row.won ? "勝" : "敗"}</span></div></div>`).join("");
+          if ($("recordList")) $("recordList").innerHTML = game.gauntletLog.map((row) => {
+            const timeText = row.timedOut ? "時間切れ" : formatSec(row.playerSec);
+            return `<div class="record-item"><div class="record-left"><span class="tone-gold">${row.boutNum}戦</span><span class="record-name">${row.name}</span></div><div class="record-right tabular-sec"><span class="tone-gold">${timeText}</span><span class="${row.won ? "tone-win" : "tone-loss"}">${row.won ? "勝" : "敗"}</span></div></div>`;
+          }).join("");
           if ($("rankingBoardCard")) $("rankingBoardCard").classList.add("hidden");
         }
         showView("summarySection");
