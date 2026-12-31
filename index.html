@@ -24,18 +24,10 @@
       --border-subtle: rgba(245, 242, 233, 0.14);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      min-width: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100vw;
-      min-height: 100vh;
-      overflow-x: clip;
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; min-height: 100vh; overflow-x: clip;
     }
 
     body {
@@ -45,10 +37,7 @@
         radial-gradient(circle at 82% 16%, rgba(114, 232, 255, 0.12) 0%, transparent 44%),
         linear-gradient(180deg, #0d161f 0%, var(--bg-night) 100%);
       color: var(--ink-washi);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      display: flex; align-items: center; justify-content: center; padding: 10px;
     }
 
     .tone-loss { color: #9ba3b4; }
@@ -59,23 +48,17 @@
     .hidden { display: none !important; }
 
     #dojoShell {
-      width: 100%;
-      max-width: 720px;
+      width: 100%; max-width: 720px;
       background: linear-gradient(180deg, #131e28 0%, #0a1016 100%);
-      border: 1.5px solid var(--border-gold);
-      border-radius: 20px;
-      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.75);
-      overflow: hidden;
+      border: 1.5px solid var(--border-gold); border-radius: 20px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.75); overflow: hidden;
     }
 
     .top-header {
       padding: 11px 14px;
       background: linear-gradient(90deg, #090f15 0%, #162824 50%, #090f15 100%);
       border-bottom: 1px solid var(--border-gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     .brand-left { display: flex; align-items: center; gap: 8px; flex: 1; }
@@ -121,7 +104,6 @@
       background: rgba(9, 15, 21, 0.92); border: 1.5px solid var(--border-subtle);
       color: var(--ink-washi); font-family: inherit; cursor: pointer;
       display: flex; flex-direction: column; gap: 7px;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .mode-select-btn:hover { border-color: rgba(227, 188, 104, 0.72); background: rgba(22, 42, 38, 0.35); }
     .mode-select-btn.is-selected { border-color: #6fd4a0; background: linear-gradient(155deg, rgba(72, 168, 120, 0.22) 0%, rgba(16, 25, 34, 0.96) 100%); }
@@ -141,7 +123,6 @@
       border: 1.5px solid #fca5a5; color: #fff9f5; font-family: inherit;
       font-size: 15px; font-weight: 800; letter-spacing: 0.05em; cursor: pointer;
       box-shadow: 0 5px 0 #5c1014, 0 12px 24px rgba(185, 28, 28, 0.48); overflow-wrap: anywhere;
-      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
     }
     @media (min-width: 640px) { .primary-btn { font-size: 16px; } }
     .primary-btn:hover { filter: brightness(1.08); }
@@ -176,7 +157,7 @@
     .deck-controls-row { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 8px; }
     @media (min-width: 640px) { .deck-controls-row { flex-direction: row; align-items: stretch; } }
 
-    .hold-pad-btn { flex: 1; width: 100%; min-height: 68px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, #c9343b 0%, #8f1d23 100%); border: 1.5px solid #f48e93; color: #fff9f5; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 5px 0 #5c1014, 0 12px 20px rgba(143, 29, 34, 0.4); overflow-wrap: anywhere; transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease; }
+    .hold-pad-btn { flex: 1; width: 100%; min-height: 68px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, #c9343b 0%, #8f1d23 100%); border: 1.5px solid #f48e93; color: #fff9f5; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 5px 0 #5c1014, 0 12px 20px rgba(143, 29, 34, 0.4); overflow-wrap: anywhere; }
     @media (min-width: 640px) { .hold-pad-btn { min-height: 78px; font-size: 17px; } }
     .hold-pad-btn.is-holding { transform: translateY(3px); background: linear-gradient(180deg, #4db380 0%, #2b7a53 100%); border-color: #b4f5d4; box-shadow: 0 3px 0 #184730, 0 8px 18px rgba(72, 168, 120, 0.45); color: #07140d; }
     .hold-pad-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 #23303d; background: #23303d; border-color: #465768; color: #a9b5bf; }
@@ -236,12 +217,8 @@
       user-select: text;
       -webkit-touch-callout: default;
     }
-    .hold-pad-btn, .action-deck, #arenaWrap, #matchSection {
-      touch-action: manipulation;
-    }
-    .hold-pad-btn {
-      touch-action: none;
-    }
+    .hold-pad-btn, .action-deck, #arenaWrap, #matchSection { touch-action: manipulation; }
+    .hold-pad-btn { touch-action: none; }
   </style>
 </head>
 <body>
@@ -302,14 +279,7 @@
         </div>
       </div>
 
-      <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク">
-        <div id="admaxHost">
-          <div>SPONSORED</div>
-          <!-- admax -->
-          <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
-          <!-- admax -->
-        </div>
-      </div>
+      <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク"></div>
 
       <button id="startBtn" type="button" class="primary-btn">
         五番勝負 (CPU) を始める
@@ -394,8 +364,6 @@
         <div id="rankingBoardList" class="record-list"></div>
       </div>
 
-      <div id="summaryAdSlot" class="ad-slot-card hidden" aria-label="スポンサーリンク"></div>
-
       <div class="summary-actions">
         <button id="retryBtn" type="button" class="primary-btn" style="flex:1;">
           もう一度
@@ -424,6 +392,7 @@
       "use strict";
 
       const ONLINE_RANKING_ENDPOINT = "https://script.google.com/macros/s/AKfycbzURpX0dyDY9xM3Z7p485ODIgRi1tH7C-81ONWxOIBmzm9fCiYetm4NVrxxZ8ocQAER/exec";
+      const ADMAX_SCRIPT_SRC = "https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3";
       const LOCAL_BOARD_KEY = "iaido_phantom_afterimage_board_v1";
       const CHALLENGER_NAME_KEY = "iaido_challenger_name_v1";
       const PHANTOM_BOUT_COUNT = 3;
@@ -679,12 +648,8 @@
         },
         async submitAndRefresh(boutSecs, holderName, submissionId) {
           const subId = submissionId || game.submissionId || createSubmissionId();
-          if (this.submittingPromise) {
-            return await this.submittingPromise;
-          }
-          if (this.submittedIds.has(subId)) {
-            return this.board.length ? this.board : await this.refreshBoard();
-          }
+          if (this.submittingPromise) return await this.submittingPromise;
+          if (this.submittedIds.has(subId)) return this.board.length ? this.board : await this.refreshBoard();
           const run = async () => {
             const cleanHolder = saveChallengerName(holderName || game.challengerName || getSavedChallengerName());
             if (!ONLINE_RANKING_ENDPOINT) { this.onlineConnected = false; return this.mergeAndSort([]); }
@@ -698,11 +663,8 @@
                 body: JSON.stringify({
                   submissionId: subId,
                   holder: cleanHolder,
-                  bout1: cleanSplits[0],
-                  bout2: cleanSplits[1],
-                  bout3: cleanSplits[2],
-                  boutSecs: cleanSplits,
-                  totalSec
+                  bout1: cleanSplits[0], bout2: cleanSplits[1], bout3: cleanSplits[2],
+                  boutSecs: cleanSplits, totalSec
                 })
               });
               return await this.refreshBoard();
@@ -731,6 +693,31 @@
         if (holderEl) holderEl.textContent = `残像剣士 · ${champ.holder}`;
         if (splitsEl && Array.isArray(champ.boutSecs) && champ.boutSecs.length === 3) {
           splitsEl.textContent = `1:${champ.boutSecs[0].toFixed(3)}s / 2:${champ.boutSecs[1].toFixed(3)}s / 3:${champ.boutSecs[2].toFixed(3)}s`;
+        }
+      }
+
+      // タイトル画面のみ広告を表示し、プレイ中・リザルト画面では破棄する
+      let titleAdLoaded = false;
+      function syncAdSlots(sectionId) {
+        const titleSlot = $("titleAdSlot");
+        if (!titleSlot) return;
+        if (sectionId === "titleSection") {
+          titleSlot.classList.remove("hidden");
+          if (!titleAdLoaded || titleSlot.childElementCount === 0) {
+            titleSlot.innerHTML = "";
+            const label = document.createElement("div");
+            label.textContent = "SPONSORED";
+            const script = document.createElement("script");
+            script.src = ADMAX_SCRIPT_SRC;
+            script.async = true;
+            titleSlot.appendChild(label);
+            titleSlot.appendChild(script);
+            titleAdLoaded = true;
+          }
+        } else {
+          titleSlot.innerHTML = "";
+          titleSlot.classList.add("hidden");
+          titleAdLoaded = false;
         }
       }
 
@@ -827,24 +814,6 @@
         SoundEngine.ensureCtx();
         if (game.mode === "phantom") { openNameModal(); return; }
         startSelectedMode("gauntlet");
-      }
-
-      function syncAdSlots(sectionId) {
-        const titleSlot = $("titleAdSlot");
-        const summarySlot = $("summaryAdSlot");
-        const host = $("admaxHost");
-        if (sectionId === "titleSection") {
-          if (titleSlot) titleSlot.classList.remove("hidden");
-          if (summarySlot) summarySlot.classList.add("hidden");
-          if (host && titleSlot && host.parentElement !== titleSlot) titleSlot.appendChild(host);
-        } else if (sectionId === "summarySection") {
-          if (summarySlot) summarySlot.classList.remove("hidden");
-          if (titleSlot) titleSlot.classList.add("hidden");
-          if (host && summarySlot && host.parentElement !== summarySlot) summarySlot.appendChild(host);
-        } else {
-          if (titleSlot) titleSlot.classList.add("hidden");
-          if (summarySlot) summarySlot.classList.add("hidden");
-        }
       }
 
       function showView(sectionId) {
@@ -1040,10 +1009,7 @@
         clearTimers();
         const isPhantom = game.mode === "phantom";
         if (isPhantom) {
-          if (game.summarySubmitted) {
-            showView("summarySection");
-            return;
-          }
+          if (game.summarySubmitted) { showView("summarySection"); return; }
           game.summarySubmitted = true;
           const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
           const boutWins = game.phantomLog.filter((r) => r.outcome === "win").length;
