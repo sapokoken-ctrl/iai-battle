@@ -225,6 +225,23 @@
     .name-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-gold); background: rgba(7, 12, 17, 0.92); color: var(--ink-washi); font-family: inherit; font-size: 14px; font-weight: 700; }
     .name-input:focus { outline: 2px solid #8ee0b5; outline-offset: 1px; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    html, body, #dojoShell, #dojoShell * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .name-input, input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+    .hold-pad-btn, .action-deck, #arenaWrap, #matchSection {
+      touch-action: manipulation;
+    }
+    .hold-pad-btn {
+      touch-action: none;
+    }
   </style>
 </head>
 <body>
@@ -286,10 +303,12 @@
       </div>
 
       <div id="titleAdSlot" class="ad-slot-card" aria-label="スポンサーリンク">
-        <div>SPONSORED</div>
-        <!-- admax -->
-        <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
-        <!-- admax -->
+        <div id="admaxHost">
+          <div>SPONSORED</div>
+          <!-- admax -->
+          <script src="https://adm.shinobi.jp/s/400e296c90da87db90cc299f80e3dbc3"></script>
+          <!-- admax -->
+        </div>
       </div>
 
       <button id="startBtn" type="button" class="primary-btn">
@@ -445,6 +464,15 @@
         return pMs < rMs ? "win" : "loss";
       }
 
+      function createSubmissionId() {
+        try {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            return window.crypto.randomUUID();
+          }
+        } catch (_) {}
+        return `iai-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
       const SoundEngine = {
         muted: false,
         ctx: null,
@@ -579,10 +607,6 @@
         };
       }
 
-      function loadLocalBoard() {
-        return [];
-      }
-
       function getSavedChallengerName() {
         try {
           const saved = localStorage.getItem(CHALLENGER_NAME_KEY);
@@ -597,18 +621,16 @@
         return clean;
       }
 
-      function saveLocalRecord(boutSecs, holderName) {
-        return [];
-      }
-
       function clearLocalBoard() {
-        try { try { localStorage.removeItem(LOCAL_BOARD_KEY); } catch (_) {} } catch (_) {}
+        try { localStorage.removeItem(LOCAL_BOARD_KEY); } catch (_) {}
       }
 
       const rankingStore = {
         board: [],
         champion: { ...DEFAULT_CHAMPION_RECORD },
         onlineConnected: false,
+        submittingPromise: null,
+        submittedIds: new Set(),
         sortEntriesByScore(entries, referenceSplits) {
           const ref = Array.isArray(referenceSplits) && referenceSplits.length === 3 ? referenceSplits : DEFAULT_CHAMPION_RECORD.boutSecs;
           return entries.map((entry) => {
@@ -623,10 +645,17 @@
         },
         mergeAndSort(rows) {
           const valid = (Array.isArray(rows) ? rows : []).map((r) => normalizeRecord(r, r && r.source === "online" ? "online" : "local")).filter(Boolean);
-          if (valid.length === 0) valid.push({ ...DEFAULT_CHAMPION_RECORD });
-          const preliminary = [...valid].sort((a, b) => a.totalSec - b.totalSec);
+          const seenKeys = new Set();
+          const deduped = valid.filter((r) => {
+            const key = `${r.holder}|${r.boutSecs.join(",")}|${r.totalSec}`;
+            if (seenKeys.has(key)) return false;
+            seenKeys.add(key);
+            return true;
+          });
+          if (deduped.length === 0) deduped.push({ ...DEFAULT_CHAMPION_RECORD });
+          const preliminary = [...deduped].sort((a, b) => a.totalSec - b.totalSec);
           const baseChampion = preliminary[0] || DEFAULT_CHAMPION_RECORD;
-          const sorted = this.sortEntriesByScore(valid, baseChampion.boutSecs);
+          const sorted = this.sortEntriesByScore(deduped, baseChampion.boutSecs);
           this.board = sorted.slice(0, 3);
           this.champion = this.board[0] || baseChampion;
           return this.board;
@@ -648,23 +677,46 @@
             return this.mergeAndSort([]);
           }
         },
-        async submitAndRefresh(boutSecs, holderName) {
-          const cleanHolder = saveChallengerName(holderName || game.challengerName || getSavedChallengerName());
-          if (!ONLINE_RANKING_ENDPOINT) { this.onlineConnected = false; return this.mergeAndSort([]); }
-          const cleanSplits = boutSecs.map((s) => Number(Math.max(0, s).toFixed(3)));
-          const totalSec = Number((cleanSplits[0] + cleanSplits[1] + cleanSplits[2]).toFixed(3));
-          try {
-            await fetch(ONLINE_RANKING_ENDPOINT, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ holder: cleanHolder, bout1: cleanSplits[0], bout2: cleanSplits[1], bout3: cleanSplits[2], boutSecs: cleanSplits, totalSec })
-            });
-            return await this.refreshBoard();
-          } catch (err) {
-            console.error("[Ranking POST failed]", err);
-            this.onlineConnected = false;
-            return await this.refreshBoard();
+        async submitAndRefresh(boutSecs, holderName, submissionId) {
+          const subId = submissionId || game.submissionId || createSubmissionId();
+          if (this.submittingPromise) {
+            return await this.submittingPromise;
           }
+          if (this.submittedIds.has(subId)) {
+            return this.board.length ? this.board : await this.refreshBoard();
+          }
+          const run = async () => {
+            const cleanHolder = saveChallengerName(holderName || game.challengerName || getSavedChallengerName());
+            if (!ONLINE_RANKING_ENDPOINT) { this.onlineConnected = false; return this.mergeAndSort([]); }
+            const cleanSplits = boutSecs.map((s) => Number(Math.max(0, s).toFixed(3)));
+            const totalSec = Number((cleanSplits[0] + cleanSplits[1] + cleanSplits[2]).toFixed(3));
+            try {
+              this.submittedIds.add(subId);
+              await fetch(ONLINE_RANKING_ENDPOINT, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                  submissionId: subId,
+                  holder: cleanHolder,
+                  bout1: cleanSplits[0],
+                  bout2: cleanSplits[1],
+                  bout3: cleanSplits[2],
+                  boutSecs: cleanSplits,
+                  totalSec
+                })
+              });
+              return await this.refreshBoard();
+            } catch (err) {
+              console.error("[Ranking POST failed]", err);
+              this.submittedIds.delete(subId);
+              this.onlineConnected = false;
+              return await this.refreshBoard();
+            } finally {
+              this.submittingPromise = null;
+            }
+          };
+          this.submittingPromise = run();
+          return await this.submittingPromise;
         }
       };
 
@@ -685,6 +737,8 @@
       const game = {
         mode: "gauntlet",
         challengerName: getSavedChallengerName(),
+        submissionId: "",
+        summarySubmitted: false,
         boutIdx: 0,
         phase: "ready",
         holding: false,
@@ -775,10 +829,29 @@
         startSelectedMode("gauntlet");
       }
 
+      function syncAdSlots(sectionId) {
+        const titleSlot = $("titleAdSlot");
+        const summarySlot = $("summaryAdSlot");
+        const host = $("admaxHost");
+        if (sectionId === "titleSection") {
+          if (titleSlot) titleSlot.classList.remove("hidden");
+          if (summarySlot) summarySlot.classList.add("hidden");
+          if (host && titleSlot && host.parentElement !== titleSlot) titleSlot.appendChild(host);
+        } else if (sectionId === "summarySection") {
+          if (summarySlot) summarySlot.classList.remove("hidden");
+          if (titleSlot) titleSlot.classList.add("hidden");
+          if (host && summarySlot && host.parentElement !== summarySlot) summarySlot.appendChild(host);
+        } else {
+          if (titleSlot) titleSlot.classList.add("hidden");
+          if (summarySlot) summarySlot.classList.add("hidden");
+        }
+      }
+
       function showView(sectionId) {
         ["titleSection", "matchSection", "summarySection"].forEach((id) => {
           const el = $(id); if (el) el.classList.toggle("hidden", id !== sectionId);
         });
+        syncAdSlots(sectionId);
         if ($("homeBtn")) $("homeBtn").classList.toggle("hidden", sectionId === "titleSection");
         if (sectionId === "titleSection") updateTitleChampionUI();
         if (sectionId === "matchSection") {
@@ -858,6 +931,8 @@
         try {
           if (modeName) setMode(modeName);
           clearTimers();
+          game.submissionId = createSubmissionId();
+          game.summarySubmitted = false;
           game.gauntletLog = []; game.phantomLog = []; game.verdict = null;
           game.slashProgress = 0; game.slashActor = null; game.flashAlpha = 0;
           if (game.mode === "phantom") { await rankingStore.refreshBoard(); updateTitleChampionUI(); }
@@ -965,6 +1040,11 @@
         clearTimers();
         const isPhantom = game.mode === "phantom";
         if (isPhantom) {
+          if (game.summarySubmitted) {
+            showView("summarySection");
+            return;
+          }
+          game.summarySubmitted = true;
           const champ = rankingStore.champion || DEFAULT_CHAMPION_RECORD;
           const boutWins = game.phantomLog.filter((r) => r.outcome === "win").length;
           const boutLosses = game.phantomLog.filter((r) => r.outcome === "loss").length;
@@ -974,7 +1054,7 @@
           const bestSec = validSecs.length > 0 ? Math.min(...validSecs) : null;
           const avgSec = validSecs.length > 0 ? validSecs.reduce((a, b) => a + b, 0) / validSecs.length : null;
           const totalSec = validSecs.length === PHANTOM_BOUT_COUNT ? Number((validSecs[0] + validSecs[1] + validSecs[2]).toFixed(3)) : null;
-          const board = game.phantomLog.length === PHANTOM_BOUT_COUNT ? await rankingStore.submitAndRefresh(validSecs, game.challengerName) : await rankingStore.refreshBoard();
+          const board = game.phantomLog.length === PHANTOM_BOUT_COUNT ? await rankingStore.submitAndRefresh(validSecs, game.challengerName, game.submissionId) : await rankingStore.refreshBoard();
           updateTitleChampionUI();
           if (margin > 0) SoundEngine.playVictory(); else if (margin < 0) SoundEngine.playLoss(); else SoundEngine.playStanceCue();
           if ($("summaryKicker")) $("summaryKicker").textContent = "三本勝負 · 残像剣士";
@@ -1193,6 +1273,10 @@
 
       const holdPad = $("stanceHoldBtn");
       if (holdPad) {
+        holdPad.addEventListener("selectstart", (e) => e.preventDefault());
+        holdPad.addEventListener("contextmenu", (e) => e.preventDefault());
+        holdPad.addEventListener("touchstart", (e) => { e.preventDefault(); }, { passive: false });
+        holdPad.addEventListener("touchend", (e) => { e.preventDefault(); }, { passive: false });
         holdPad.addEventListener("pointerdown", (e) => { e.preventDefault(); if (game.phase === "ready") { try { holdPad.setPointerCapture(e.pointerId); } catch (_) {} beginHold(); } });
         holdPad.addEventListener("pointerup", (e) => { e.preventDefault(); releaseHold(); });
         holdPad.addEventListener("pointercancel", releaseHold);
