@@ -37,8 +37,9 @@
         radial-gradient(circle at 82% 16%, rgba(114, 232, 255, 0.12) 0%, transparent 44%),
         linear-gradient(180deg, #0d161f 0%, var(--bg-night) 100%);
       color: var(--ink-washi);
-      display: flex; align-items: center; justify-content: center; padding: 10px;
+      display: flex; align-items: flex-start; justify-content: center; padding: 8px;
     }
+    @media (min-width: 640px) { body { align-items: center; padding: 14px; } }
 
     .tone-loss { color: #9ba3b4; }
     .tone-draw { color: #9ec5ff; }
@@ -55,7 +56,7 @@
     }
 
     .top-header {
-      padding: 11px 14px;
+      padding: 9px 12px;
       background: linear-gradient(90deg, #090f15 0%, #162824 50%, #090f15 100%);
       border-bottom: 1px solid var(--border-gold);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -64,28 +65,28 @@
     .brand-left { display: flex; align-items: center; gap: 8px; flex: 1; }
 
     .seal-badge {
-      width: 28px; height: 28px; border-radius: 6px;
+      width: 26px; height: 26px; border-radius: 6px;
       border: 1.5px solid #e05a60; background: rgba(196, 50, 56, 0.24);
       color: #ff9ca1; font-size: 13px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0; transform: rotate(-4deg);
     }
 
-    .header-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0.05em; color: var(--ink-washi); overflow-wrap: anywhere; }
+    .header-title { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-washi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     @media (min-width: 640px) { .header-title { font-size: 18px; } }
 
     .header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .mini-btn {
-      padding: 7px 11px; border-radius: 10px;
+      padding: 6px 10px; border-radius: 10px;
       background: rgba(245, 242, 233, 0.08); color: var(--ink-washi);
       border: 1px solid var(--border-subtle); font-family: inherit;
-      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .mini-btn:hover { background: rgba(245, 242, 233, 0.16); border-color: var(--border-gold); }
 
-    .view-section { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    @media (min-width: 640px) { .view-section { padding: 20px; gap: 14px; } }
+    .view-section { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+    @media (min-width: 640px) { .view-section { padding: 18px 20px 20px; gap: 14px; } }
 
     .title-header { text-align: center; padding: 2px 0; }
     .kicker-chip {
@@ -129,42 +130,87 @@
     .primary-btn:active { transform: translateY(2px); }
 
     .hud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .hud-box { background: rgba(8, 14, 20, 0.9); border: 1px solid var(--border-subtle); border-radius: 11px; padding: 7px 6px; text-align: center; }
+    .hud-box {
+      background: rgba(8, 14, 20, 0.94); border: 1px solid rgba(227, 188, 104, 0.25);
+      border-radius: 11px; padding: 6px 6px; text-align: center;
+    }
     .hud-label { font-size: 10px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hud-value { margin-top: 2px; font-size: 12px; font-weight: 800; color: var(--ink-washi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    @media (min-width: 640px) { .hud-label { font-size: 11px; } .hud-value { font-size: 15px; } }
+    @media (min-width: 640px) { .hud-box { padding: 8px 8px; } .hud-label { font-size: 11px; } .hud-value { font-size: 15px; } }
 
-    #arenaWrap { position: relative; width: 100%; height: 270px; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-gold); background: #0b161c; }
-    @media (min-width: 640px) { #arenaWrap { height: 350px; } }
+    #arenaWrap {
+      position: relative; width: 100%; height: 228px;
+      border-radius: 16px; overflow: hidden;
+      border: 1.5px solid var(--border-gold); background: #0b161c;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 640px) { #arenaWrap { height: 340px; } }
     #iaidoCanvas { width: 100%; height: 100%; display: block; }
 
-    .arena-badge-l, .arena-badge-r { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; pointer-events: none; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .arena-badge-l { left: 10px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(111, 212, 160, 0.55); color: #a6efd0; }
-    .arena-badge-r { right: 10px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(114, 232, 255, 0.45); color: #b8f3ff; }
+    .arena-badge-l, .arena-badge-r {
+      position: absolute; top: 9px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; pointer-events: none; max-width: 46%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      backdrop-filter: blur(4px);
+    }
+    .arena-badge-l { left: 9px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(111, 212, 160, 0.6); color: #a6efd0; }
+    .arena-badge-r { right: 9px; background: rgba(11, 18, 24, 0.9); border: 1px solid rgba(114, 232, 255, 0.5); color: #b8f3ff; }
 
-    #calloutLayer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding: 12px; text-align: center; }
-    .zan-shout { font-size: 64px; line-height: 1.02; letter-spacing: 0.08em; color: #fffdf5; text-shadow: 0 0 28px rgba(255, 245, 195, 0.95), 0 0 54px rgba(196, 50, 56, 0.9), 0 5px 0 #7b161b; }
+    #calloutLayer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; padding: 10px; text-align: center; }
+    .zan-shout { font-size: 62px; line-height: 1.02; letter-spacing: 0.08em; color: #fffdf5; text-shadow: 0 0 28px rgba(255, 245, 195, 0.95), 0 0 54px rgba(196, 50, 56, 0.9), 0 5px 0 #7b161b; }
     @media (min-width: 640px) { .zan-shout { font-size: 92px; } }
 
-    .result-fuda { background: rgba(11, 18, 24, 0.95); border: 1.5px solid #f0cf84; border-radius: 14px; padding: 12px 18px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); max-width: 95%; }
+    .result-fuda { background: rgba(11, 18, 24, 0.96); border: 1.5px solid #f0cf84; border-radius: 14px; padding: 11px 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65); max-width: 95%; }
     .result-fuda.is-foul { border-color: #f06d73; }
     .result-fuda.is-loss { border-color: #9ba3b4; }
-    .fuda-title { font-size: 19px; font-weight: 800; color: #f5f2e9; overflow-wrap: anywhere; }
+    .fuda-title { font-size: 18px; font-weight: 800; color: #f5f2e9; white-space: nowrap; }
     @media (min-width: 640px) { .fuda-title { font-size: 24px; } }
-    .fuda-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: #f0cf84; overflow-wrap: anywhere; }
+    .fuda-sub { margin-top: 4px; font-size: 12px; font-weight: 700; color: #f0cf84; white-space: nowrap; }
 
-    .action-deck { background: linear-gradient(180deg, rgba(19, 30, 40, 0.96) 0%, rgba(10, 16, 22, 0.99) 100%); border: 1.5px solid var(--border-gold); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .deck-controls-row { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 8px; }
+    .action-deck {
+      background: linear-gradient(180deg, rgba(19, 30, 40, 0.97) 0%, rgba(10, 16, 22, 0.99) 100%);
+      border: 1.5px solid var(--border-gold); border-radius: 16px;
+      padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    @media (min-width: 640px) { .action-deck { padding: 14px; gap: 8px; } }
+
+    .deck-controls-row { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 8px; }
     @media (min-width: 640px) { .deck-controls-row { flex-direction: row; align-items: stretch; } }
 
-    .hold-pad-btn { flex: 1; width: 100%; min-height: 68px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, #c9343b 0%, #8f1d23 100%); border: 1.5px solid #f48e93; color: #fff9f5; font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 5px 0 #5c1014, 0 12px 20px rgba(143, 29, 34, 0.4); overflow-wrap: anywhere; }
+    .hold-pad-btn {
+      flex: 1; width: 100%; min-height: 64px; padding: 12px 12px; border-radius: 14px;
+      background: linear-gradient(180deg, #d13840 0%, #8f1d23 100%);
+      border: 1.5px solid #f79ca1; color: #fff9f5; font-family: inherit;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.03em; cursor: pointer;
+      box-shadow: 0 5px 0 #5c1014, 0 12px 20px rgba(143, 29, 34, 0.42);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: transform 0.05s ease, filter 0.08s ease;
+    }
     @media (min-width: 640px) { .hold-pad-btn { min-height: 78px; font-size: 17px; } }
-    .hold-pad-btn.is-holding { transform: translateY(3px); background: linear-gradient(180deg, #4db380 0%, #2b7a53 100%); border-color: #b4f5d4; box-shadow: 0 3px 0 #184730, 0 8px 18px rgba(72, 168, 120, 0.45); color: #07140d; }
-    .hold-pad-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 #23303d; background: #23303d; border-color: #465768; color: #a9b5bf; }
+    .hold-pad-btn.is-holding {
+      transform: translateY(3px);
+      background: linear-gradient(180deg, #52bf88 0%, #2b7a53 100%);
+      border-color: #c6ffe2;
+      box-shadow: 0 3px 0 #184730, 0 8px 18px rgba(72, 168, 120, 0.5);
+      color: #07140d;
+    }
+    .hold-pad-btn.is-zan-ready {
+      background: linear-gradient(180deg, #ff5252 0%, #b91c1c 100%);
+      border-color: #fef08a;
+      box-shadow: 0 4px 0 #6b1111, 0 0 24px rgba(255, 214, 102, 0.55);
+      color: #fffdf5;
+    }
+    .hold-pad-btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 #23303d; background: #23303d; border-color: #465768; color: #a9b5bf; }
 
-    .next-step-btn { width: 100%; min-height: 52px; padding: 10px 18px; border-radius: 14px; background: linear-gradient(180deg, #e7c270 0%, #b88830 100%); border: 1.5px solid #fff0c2; color: #14110c; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #6e4e15; white-space: nowrap; }
-    @media (min-width: 640px) { .next-step-btn { width: auto; min-height: 78px; min-width: 150px; } }
-    .deck-status { font-size: 11px; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
+    .next-step-btn {
+      width: 100%; min-height: 50px; padding: 10px 18px; border-radius: 14px;
+      background: linear-gradient(180deg, #edd082 0%, #b88830 100%);
+      border: 1.5px solid #fff3cc; color: #14110c; font-family: inherit;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 0 #6e4e15; white-space: nowrap;
+    }
+    @media (min-width: 640px) { .next-step-btn { width: auto; min-height: 78px; min-width: 156px; } }
+    .deck-status { font-size: 11px; color: var(--ink-muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     .summary-top { text-align: center; }
     .summary-heading { margin: 6px 0 4px; font-size: 22px; line-height: 1.25; color: var(--ink-washi); overflow-wrap: anywhere; }
@@ -700,7 +746,6 @@
         }
       }
 
-      // 動的再挿入はやめ、タイトル画面でのみ表示・他画面では非表示に切り替える
       function syncAdSlots(sectionId) {
         const titleSlot = $("titleAdSlot");
         if (!titleSlot) return;
@@ -739,7 +784,7 @@
 
       const canvas = $("iaidoCanvas");
       const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-      let viewW = 640, viewH = 320;
+      let viewW = 640, viewH = 260;
 
       function clearTimers() {
         if (game.waitTimer !== null) { clearTimeout(game.waitTimer); game.waitTimer = null; }
@@ -751,7 +796,7 @@
           const wrap = $("arenaWrap"); if (!wrap || !canvas || !ctx) return;
           const rect = wrap.getBoundingClientRect();
           viewW = Math.max(260, Math.floor(rect.width) || 640);
-          viewH = Math.max(200, Math.floor(rect.height) || 320);
+          viewH = Math.max(190, Math.floor(rect.height) || 260);
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.floor(viewW * dpr); canvas.height = Math.floor(viewH * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -851,7 +896,8 @@
         }
         const holdBtn = $("stanceHoldBtn"), nextBtn = $("nextBoutBtn"), statusEl = $("deckStatusText"), leftBadge = $("badgeLeft"), rightBadge = $("badgeRight");
         if (!holdBtn || !nextBtn || !statusEl || !leftBadge || !rightBadge) return;
-        holdBtn.classList.toggle("is-holding", game.holding && (game.phase === "holding_stance" || game.phase === "zan_cue"));
+        holdBtn.classList.toggle("is-holding", game.holding && game.phase === "holding_stance");
+        holdBtn.classList.toggle("is-zan-ready", game.phase === "zan_cue");
         if (game.phase === "ready") {
           holdBtn.disabled = false; holdBtn.textContent = "長押しで構える →「斬！」で離す"; nextBtn.classList.add("hidden");
           statusEl.textContent = isPhantom ? `第${game.boutIdx + 1}本：残像 ${formatSec(getPhantomBoutSec(game.boutIdx))} と比較` : `${foe.name}（${foe.maai}）`;
@@ -1050,10 +1096,10 @@
         const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
         skyGrad.addColorStop(0, "#071017"); skyGrad.addColorStop(0.55, "#0e2224"); skyGrad.addColorStop(1, "#18332e");
         ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, viewW, floorY);
-        const moonX = viewW * 0.74, moonY = floorY * 0.27, moonR = Math.max(24, Math.min(40, viewH * 0.11));
-        const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.6);
+        const moonX = viewW * 0.74, moonY = floorY * 0.27, moonR = Math.max(20, Math.min(36, viewH * 0.12));
+        const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.4);
         halo.addColorStop(0, "rgba(255, 248, 220, 0.34)"); halo.addColorStop(0.45, "rgba(165, 224, 195, 0.10)"); halo.addColorStop(1, "rgba(165, 224, 195, 0)");
-        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 3.4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fcf7e3"; ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
         const sway = Math.sin(nowMs * 0.0012) * 3;
         [0.08, 0.19, 0.31, 0.44, 0.58, 0.67, 0.85, 0.93].forEach((ratio, idx) => {
@@ -1061,14 +1107,14 @@
           ctx.fillStyle = idx % 2 === 0 ? "rgba(12, 28, 26, 0.72)" : "rgba(18, 42, 37, 0.65)";
           ctx.beginPath(); ctx.moveTo(bx - bw * 0.5, floorY); ctx.lineTo(bx - bw * 0.42 + sway * (idx % 2 === 0 ? 1 : -0.7), 0); ctx.lineTo(bx + bw * 0.42 + sway * (idx % 2 === 0 ? 1 : -0.7), 0); ctx.lineTo(bx + bw * 0.5, floorY); ctx.closePath(); ctx.fill();
         });
-        if (game.phase === "zan_cue") { ctx.fillStyle = "rgba(196, 50, 56, 0.22)"; ctx.fillRect(0, 0, viewW, floorY); }
+        if (game.phase === "zan_cue") { ctx.fillStyle = "rgba(196, 50, 56, 0.24)"; ctx.fillRect(0, 0, viewW, floorY); }
         const floorGrad = ctx.createLinearGradient(0, floorY, 0, viewH);
         floorGrad.addColorStop(0, "#3b2c20"); floorGrad.addColorStop(0.25, "#2b2017"); floorGrad.addColorStop(1, "#1b140f");
         ctx.fillStyle = floorGrad; ctx.fillRect(0, floorY, viewW, viewH - floorY);
         ctx.strokeStyle = "#e3bc68"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(viewW, floorY); ctx.stroke();
         ctx.save();
         game.leaves.forEach((leaf) => {
-          ctx.save(); ctx.translate(leaf.x % viewW, leaf.y % Math.max(110, floorY)); ctx.rotate(leaf.rot);
+          ctx.save(); ctx.translate(leaf.x % viewW, leaf.y % Math.max(95, floorY)); ctx.rotate(leaf.rot);
           ctx.fillStyle = "rgba(116, 196, 152, 0.55)"; ctx.beginPath(); ctx.ellipse(0, 0, leaf.size, leaf.size * 0.34, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         });
@@ -1087,7 +1133,7 @@
 
       function drawIaidoSwordsman(anchorX, floorY, facingDir, spec, nowMs) {
         if (!ctx) return;
-        const scale = Math.max(0.86, Math.min(1.2, viewH / 320));
+        const scale = Math.max(0.76, Math.min(1.18, viewH / 285));
         const pulse = spec.pose === "focus" ? Math.sin(nowMs * 0.015) * 1.4 : 0;
         const isPhantom = Boolean(spec.isPhantom);
         const auraWave = 0.72 + 0.28 * Math.sin(nowMs * 0.008);
@@ -1138,11 +1184,11 @@
 
       function renderArena(nowMs) {
         if (!canvas || !ctx) return;
-        const foe = getFoe(); const floorY = Math.round(viewH * 0.80);
+        const foe = getFoe(); const floorY = Math.round(viewH * 0.82);
         ctx.clearRect(0, 0, viewW, viewH); drawMoonlitBambooDojo(floorY, nowMs);
-        const baseLeftX = Math.max(66, viewW * 0.22), baseRightX = Math.min(viewW - 66, viewW * 0.78);
-        const playerBehindOppX = Math.min(viewW - 52, baseRightX + Math.max(44, viewW * 0.1));
-        const oppBehindPlayerX = Math.max(52, baseLeftX - Math.max(44, viewW * 0.1));
+        const baseLeftX = Math.max(58, viewW * 0.24), baseRightX = Math.min(viewW - 58, viewW * 0.76);
+        const playerBehindOppX = Math.min(viewW - 46, baseRightX + Math.max(36, viewW * 0.08));
+        const oppBehindPlayerX = Math.max(46, baseLeftX - Math.max(36, viewW * 0.08));
         let playerX = baseLeftX, playerFacing = 1, playerPose = "kamae";
         let oppX = baseRightX, oppFacing = -1, oppPose = "kamae";
         let showSlashArc = false, slashArcX = viewW * 0.5, slashDir = 1, slashT = 0;
@@ -1175,7 +1221,7 @@
         }
         drawIaidoSwordsman(oppX, floorY, oppFacing, { pose: oppPose, isPhantom: isPhantomMode, haoriAccent: isPhantomMode ? "#2a8ea8" : foe.haoriAccent, slashCore: oppCore, slashGlow: oppGlow }, nowMs);
         drawIaidoSwordsman(playerX, floorY, playerFacing, { pose: playerPose, isPhantom: false, haoriAccent: "#2e6b54", slashCore: "#f2fff8", slashGlow: "#6fd4a0" }, nowMs);
-        if (showSlashArc) drawCrescentSlash(slashArcX, floorY - 60, slashDir, slashT, slashCore, slashGlow);
+        if (showSlashArc) drawCrescentSlash(slashArcX, floorY - 52, slashDir, slashT, slashCore, slashGlow);
         if (game.flashAlpha > 0.01) { ctx.save(); ctx.fillStyle = `rgba(255, 252, 240, ${Math.min(0.85, game.flashAlpha)})`; ctx.fillRect(0, 0, viewW, viewH); ctx.restore(); }
       }
 
